@@ -18,19 +18,19 @@ export default function ProfilePage() {
      const [editAccess, setEditAccess] = useState(false);
      const { username } = useParams();
      
-     useEffect(() => {
-      if (username === "me"){
-        setEditAccess(true);
-        return;
-      };
-      setEditAccess(false);
-     }, [username])
+    //  useEffect(() => {
+    //   if (username === "me"){
+    //     setEditAccess(true);
+    //     return;
+    //   };
+    //   setEditAccess(false);
+    //  }, [username])
 
     async function getMyProfileData() {
     const response = await getMyProfile();
     const data = response.data;
     setProfileData(data);
-    
+    setEditAccess(data.edit_access);
 
     // check if post count > 1, then make a request to get the posts
 };
@@ -41,17 +41,14 @@ export default function ProfilePage() {
         const response = await getUserProfile(username);
         const data = response.data;
         setProfileData(data);
+        setEditAccess(data.edit_access);
         console.log(data);
 
         // check if post count > 1, then make a request to get the posts
    };
 
 useEffect(() => {
-  if (editAccess) {
-    getMyProfileData();
-  } else{
     getProfileData(username);
-  }
 }, [username]);
 
 
