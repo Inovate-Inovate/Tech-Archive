@@ -15,6 +15,25 @@
     margin-left: 10px;
 }
 
+.brandLogo {
+    height: 32px;
+    width: 32px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.brand .title {
+    margin: 0;
+    transform: none;
+    line-height: 1;
+}
+
 .sticky {
     position: fixed;
     top: 0;

@@ -1,6 +1,6 @@
 import styles from "./post.module.css";
 import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
-import Footer from "../components/footer/footer";
+// import Footer from "../components/footer/footer";
 import LeftSidebar from "../components/postPageComps/leftSidebar/leftSidebar.jsx";
 import LeftSidebarToggle from "../components/postPageComps/leftSidebar/leftSidebarToggle.jsx";
 import PostDetails from "../components/postPageComps/postDetails.jsx";

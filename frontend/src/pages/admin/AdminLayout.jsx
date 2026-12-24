@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import logo from "../../assets/logos/iitbh_logo.png";
+import logo from "../../assets/logos/tech_archive_logo.svg";
 import styles from "./AdminLayout.module.css";
 
 export default function AdminLayout() {

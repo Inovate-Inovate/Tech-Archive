@@ -21,6 +21,25 @@
     transform: translateY(10%);
 }
 
+.logo {
+    height: 28px;
+    width: 28px;
+    flex-shrink: 0;
+    align-self: center;
+    display: block;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.brand .title {
+    transform: none;
+    line-height: 1;
+}
+
 .optionContainer {
     display: flex;
     flex-direction: column;

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { fetchReadme, uploadPost } from "../utils/api";
 import { serializePostSections } from "../utils/postUtils";
 import { useNavigate } from "react-router-dom";
-import Footer from "../components/footer/footer";
+// import Footer from "../components/footer/footer";
 import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
 import styles from "./createPost.module.css";
 import postGraphic from "../assets/graphics/post_online.svg";
@@ -769,7 +769,7 @@ export default function CreatePostPage() {
           )}
         </div>
 
-        <Footer />
+        {/* <Footer /> */}
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import Header from "../components/header/header";
-import Footer from "../components/footer/footer";
+// import Footer from "../components/footer/footer";
 import styles from "./authForm.module.css";
 import Button from "../components/buttons/button";
 import Alert from "../components/alertPopUP/alertPopUp";
@@ -201,7 +201,7 @@ export default function CreatePasswordPage() {
           </div>
         </div>
 
-        <Footer className={styles.footer} />
+        {/* <Footer className={styles.footer} /> */}
       </div>
     </>
   );
