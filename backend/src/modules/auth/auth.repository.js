@@ -43,6 +43,22 @@ async function markOtpUsed(id) {
   return prisma.otp.update({ where: { id }, data: { used: true } });
 }
 
+async function incrementOtpAttempts(id) {
+  return prisma.otp.update({
+    where: { id },
+    data: { attempts: { increment: 1 } },
+  });
+}
+
+async function deleteUserWithOtps(userId, email) {
+  return prisma.$transaction([
+    prisma.otp.deleteMany({
+      where: { OR: [{ userId }, { email }] },
+    }),
+    prisma.user.delete({ where: { id: userId } }),
+  ]);
+}
+
 async function updateUserPassword(userId, hashedPassword) {
   return prisma.user.update({
     where: { id: userId },
@@ -56,15 +72,6 @@ async function cleanExpiredOtps() {
   });
   if (count > 0) console.log(`Cleaned ${count} OTP(s)`);
   return count;
-}
-
-async function hasRecentVerifiedOtp(email, withinMinutes = 10) {
-  const cutoff = new Date(Date.now() - withinMinutes * 60 * 1000);
-  const otp = await prisma.otp.findFirst({
-    where: { email, used: true, createdAt: { gte: cutoff } },
-    orderBy: { createdAt: 'desc' },
-  });
-  return !!otp;
 }
 
 async function incrementTokenVersion(userId) {
@@ -84,7 +91,8 @@ module.exports = {
   createOtp,
   invalidateOtps,
   markOtpUsed,
+  incrementOtpAttempts,
+  deleteUserWithOtps,
   cleanExpiredOtps,
-  hasRecentVerifiedOtp,
   incrementTokenVersion,
 };

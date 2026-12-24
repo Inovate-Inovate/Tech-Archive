@@ -1,5 +1,4 @@
-import { getTags, SearchPostsByTags } from "../../../utils/api";
-import Button from "../../buttons/button";
+import { getTags } from "../../../utils/api";
 import FullScreenDialog from "../../dialogBoxes/fullScreenDialog/fullScreenDialog";
 import styles from "./sort.module.css";
 import { useEffect, useState } from "react";
@@ -40,12 +39,6 @@ export default function Sort({ closeSortDialog, applied = true }) {
   useEffect(() => {
     getTagFilters();
   },[]);
-
-  async function handleApplyClick() {
-    const res = await SearchPostsByTags(appliedFilters);
-    const data = res.data;
-    console.log(data);
-  }
 
   return (
     <>
@@ -99,7 +92,6 @@ export default function Sort({ closeSortDialog, applied = true }) {
           ))}
         </div>
         </div>
-        <Button variant="secondaryBlack" className={styles.applyBtn} onClick={handleApplyClick}>Apply</Button>
       </FullScreenDialog>
     </>
   );

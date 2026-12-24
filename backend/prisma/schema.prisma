@@ -9,6 +9,11 @@ datasource db {
 }
 
 // User stores the institute email, password hash, and profile metadata.
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
   id            String   @id @default(uuid())
   username      String   @unique
@@ -30,6 +35,8 @@ model User {
   otps          Otp[]
   createdAt     DateTime @default(now())
   edit_access   Boolean @default(false)
+  role          Role     @default(USER)
+  deletedPosts  Post[]   @relation("PostDeletedBy")
 }
 
 // Stores OTP for verification
@@ -38,6 +45,7 @@ model Otp {
   email     String
   code      String
   used      Boolean    @default(false)
+  attempts  Int        @default(0)
   expiresAt DateTime
   userId    String?
   user      User?      @relation(fields: [userId], references: [id])
@@ -58,6 +66,11 @@ model Post {
   author      User     @relation(fields: [authorId], references: [id])
   tags        PostTag[]
   bookmarks   Bookmark[]
+  deletedAt   DateTime?
+  deletedById String?
+  deletedBy   User?    @relation("PostDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+
+  @@index([deletedAt])
 }
 
 model Tags {

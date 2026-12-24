@@ -7,6 +7,7 @@ const feedRoutes = require('../modules/feed/feed.routes');
 const boomarkRoutes = require('../modules/bookmarks/bookmark.routes');
 const searchRoutes = require("../modules/search/search.routes");
 const tagRoutes = require("../modules/tags/tag.routes")
+const adminRoutes = require('../modules/admin/admin.routes');
 
 
 const router = Router();
@@ -19,6 +20,7 @@ router.use("/feed", feedRoutes);
 router.use("/bookmark",boomarkRoutes);
 router.use("/searches",searchRoutes);
 router.use("/tags", tagRoutes);
+router.use('/admin', adminRoutes);
 
 module.exports = router;
 

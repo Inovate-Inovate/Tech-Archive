@@ -220,7 +220,13 @@
 }
 
 .graphicContainer {
-    margin-right: 20px;
+    flex: 0 1 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 400px;
+    min-width: 0;
+    margin: 0;
 }
 
 .thumbnailPreviewContainer {
@@ -253,11 +259,12 @@
 }
 
 .graphic {
-    margin-left: 20px;
+    display: block;
     max-width: 400px;
     min-width: 200px;
     width: 100%;
     height: auto;
+    margin: 0 auto;
 }
 
 /* TAGS */
@@ -391,9 +398,9 @@
     gap: 20px;
     z-index: 100;
 }
-.graphic {
+.dialogGraphic {
     max-width: 300px;
-    position:absolute;
+    position: absolute;
     bottom: 0;
     right: 0;
 }
@@ -412,7 +419,7 @@
 }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .graphicContainer{
         display: none;
     }

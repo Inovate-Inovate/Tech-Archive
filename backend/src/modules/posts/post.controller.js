@@ -13,7 +13,7 @@ async function listPosts(req, res, next) {
 
 async function getPost(req, res, next) {
   try {
-    const post = await postService.getPost(req.params.id);
+    const post = await postService.getPost(req.params.id, req.user?.username);
     res.status(HTTP_STATUS.OK).json(new ApiResponse(HTTP_STATUS.OK, post));
   } catch (err) {
     next(err);

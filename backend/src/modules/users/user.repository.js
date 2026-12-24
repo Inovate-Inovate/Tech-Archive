@@ -16,7 +16,7 @@ async function findUserById(id) {
       linkedin: true,
       website: true,
       createdAt: true,
-      _count: { select: { posts: true } },
+      _count: { select: { posts: { where: { deletedAt: null } } } },
     },
   });
 }
@@ -37,7 +37,7 @@ async function findUserByUsername(username) {
       linkedin: true,
       website: true,
       createdAt: true,
-      _count: { select: { posts: true } },
+      _count: { select: { posts: { where: { deletedAt: null } } } },
     },
   });
 }

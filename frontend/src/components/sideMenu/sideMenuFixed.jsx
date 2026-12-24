@@ -1,7 +1,17 @@
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import styles from "./sideMenuFixed.module.css"
+import useIsAdmin from "../../hooks/useIsAdmin"
 
 export default function SideMenuFixed({ className, selectedOption }) {
+    const navigate = useNavigate();
+    const isAdmin = useIsAdmin();
+
+    function handleLogout() {
+        localStorage.clear();
+        sessionStorage.clear();
+        navigate("/login");
+    }
+
     return(
         <>
         <div className={className}>
@@ -27,7 +37,7 @@ export default function SideMenuFixed({ className, selectedOption }) {
 
         <Link to={"/create-post"}>
         <div className={styles.option}>
-        <span className={`material-symbols-outlined icon ${selectedOption === "you" ? "filled" : ""}`}>add_2</span>
+        <span className={`material-symbols-outlined icon ${selectedOption === "post" ? "filled" : ""}`}>add_2</span>
         <label className={styles.option_name}>Post Project</label>
         </div>
         </Link>
@@ -38,6 +48,20 @@ export default function SideMenuFixed({ className, selectedOption }) {
         <label className={styles.option_name}>You</label>
         </div>
         </Link>
+
+        {isAdmin && (
+        <Link to={"/admin"}>
+        <div className={styles.option}>
+        <span className={`material-symbols-outlined icon ${selectedOption === "admin" ? "filled" : ""}`}>admin_panel_settings</span>
+        <label className={styles.option_name}>Admin</label>
+        </div>
+        </Link>
+        )}
+
+        <div className={styles.option} onClick={handleLogout}>
+        <span className="material-symbols-outlined icon">logout</span>
+        <label className={styles.option_name}>Logout</label>
+        </div>
 
        </div>
        </div>

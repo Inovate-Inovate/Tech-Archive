@@ -40,10 +40,20 @@ h1{
 .content{
     padding: 20px 8px;
 }
+.content img{
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 12px 0;
+}
+.contentBlock{
+    scroll-margin-top: 90px;
+}
 .content, .content * {
     font-family: "Inter";
     letter-spacing: -2%;
     line-height: 110%;
+    overflow-wrap: anywhere;
 }
     
 @media (max-width: 768px) {

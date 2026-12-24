@@ -5,8 +5,10 @@
   "main": "src/utils/server.js",
   "scripts": {
     "start": "node src/utils/server.js",
-    "dev": "nodemon src/utils/server.js",
+    "dev": "nodemon --watch src --watch .env src/utils/server.js",
     "seed": "node prisma/seed.js",
+    "admin:grant": "node scripts/adminRole.js grant",
+    "admin:revoke": "node scripts/adminRole.js revoke",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

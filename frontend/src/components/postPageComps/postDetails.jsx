@@ -1,18 +1,66 @@
 import styles from "./postDetails.module.css";
 import Tag from "../tag/tag.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { formatPostDate } from "../../utils/postUtils";
+import avatarFallback from "../../assets/avatars/avatar_placeholder.svg";
+import { bookmarker } from "../../utils/api";
+import Alert from "../alertPopUP/alertPopUp.jsx";
+
+function handleAvatarError(e) {
+  const img = e.currentTarget;
+  if (!img.dataset.fallbackApplied) {
+    img.dataset.fallbackApplied = "true";
+    img.src = avatarFallback;
+  }
+}
 
 export default function PostDetails({
+  postID = "",
   title = "No title",
   tags = [],
-  author="",
+  author = {},
+  createdAt = "",
+  bookmarked = false,
   showLeftSidebar,
 }) {
   // Handling Bookmarks
-  const [bookmarked, setBookmarked] = useState(false);
-  function handleBookmarkClick() {
-    bookmarked ? setBookmarked(false) : setBookmarked(true);
+  const [bookmarkedState, setBookmarkedState] = useState(Boolean(bookmarked));
+  const [bookmarkBusy, setBookmarkBusy] = useState(false);
+  const [alert, setAlert] = useState(null);
+
+  useEffect(() => {
+    setBookmarkedState(Boolean(bookmarked));
+  }, [bookmarked]);
+
+  useEffect(() => {
+    if (!alert) return;
+    const timer = setTimeout(() => setAlert(null), 3000);
+    return () => clearTimeout(timer);
+  }, [alert]);
+
+  async function handleBookmarkClick() {
+    if (bookmarkBusy || !postID) return;
+
+    setBookmarkBusy(true);
+    try {
+      const res = await bookmarker(postID);
+      if (typeof res?.data?.bookmarked === "boolean") {
+        setBookmarkedState(res.data.bookmarked);
+        setAlert({
+          type: "success",
+          msg: res.data.bookmarked ? "Post bookmarked" : "Bookmark removed",
+        });
+      }
+    } catch (err) {
+      console.error("Failed to update bookmark:", err?.message || err);
+      setAlert({
+        type: "error",
+        msg: err?.message || "Failed to update bookmark",
+      });
+    } finally {
+      setBookmarkBusy(false);
+    }
   }
 
   const navigate = useNavigate();
@@ -49,7 +97,7 @@ export default function PostDetails({
             })}
           </span>
           <span
-            className={`material-symbols-outlined icon ${bookmarked ? "filled" : ""}`}
+            className={`material-symbols-outlined icon ${bookmarkedState ? "filled" : ""}`}
             id={styles.bookmark}
             onClick={handleBookmarkClick}
           >
@@ -60,23 +108,17 @@ export default function PostDetails({
         <div className={styles.authorsContainer}>
           <span className={styles.authorLabel}>Author -</span>
           <div className={styles.authors}>
-            <div className={styles.author} onClick={() => {navigate(`/profile/${author.username}`);}}>
-              {/* Show profile picture if exits */}
-              {author.avatar && (
-                <img
-                  className={styles.profilePic}
-                  src="https://miro.medium.com/v2/resize:fit:1024/format:webp/1*exDGqMaZUl3giVsakNotWg.jpeg"
-                />
-              )}
+            <div className={styles.author} onClick={() => author?.username && navigate(`/profile/${author.username}`)}>
+              <img
+                className={styles.profilePic}
+                src={author.avatar || avatarFallback}
+                alt={author.displayname || author.username || "Author"}
+                onError={handleAvatarError}
+              />
 
-              {/* Show default icon if not */}
-              {!author.avatar && (
-                <div className={styles.defaultProfilePic}>
-                  <span className={`material-symbols-outlined`} id={styles.faceIcon}>face</span>{" "}
-                </div>
-              )}
-
-              <label className={styles.authorName}>{author.displayname}</label>
+              <label className={styles.authorName}>
+                {author.displayname || author.username}
+              </label>
             </div>
 
             {/* <div className={styles.author}>
@@ -89,11 +131,20 @@ export default function PostDetails({
           </div>
         </div>
 
-        {/* Relative Date */}
-        <div className={styles.relativeDate}>
-          <span>Posted 2 months ago</span>
-        </div>
+        {/* Post Date */}
+        {createdAt && (
+          <div className={styles.relativeDate}>
+            <span>Posted on {formatPostDate(createdAt)}</span>
+          </div>
+        )}
       </div>
+      {alert && (
+        <Alert
+          type={alert.type}
+          msg={alert.msg}
+          handleCloseClick={() => setAlert(null)}
+        />
+      )}
     </>
   );
 }

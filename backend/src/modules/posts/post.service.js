@@ -1,4 +1,5 @@
 const postRepository = require('./post.repository');
+const uploadService = require('../uploads/upload.service');
 const ApiError = require('../../utils/ApiError');
 const { HTTP_STATUS } = require('../../utils/constants');
 const { prisma } = require('../../config/prisma');
@@ -21,7 +22,14 @@ async function resolveTagIds(tags) {
   for (const tagName of cleanedTags) {
     const slug = tagName.toLowerCase().trim().replace(/\s+/g, "-");
 
-    let tag = await prisma.tags.findUnique({where: { slug }});
+    let tag = await prisma.tags.findFirst({
+      where: {
+        OR: [
+          { name: { equals: tagName, mode: 'insensitive' } },
+          { slug },
+        ],
+      },
+    });
 
     if (!tag) {
       tag = await prisma.tags.create({
@@ -36,15 +44,19 @@ async function resolveTagIds(tags) {
   return tagRecords;
 }
 
-async function getPost(id) {
+async function getPost(id, username) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
     throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Invalid post ID format');
   }
-  const post = await postRepository.findById(id);
+  const post = await postRepository.findById(id, username);
   if (!post) {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Post not found');
   }
-  return post;
+  const { bookmarks, ...rest } = post;
+  return {
+    ...rest,
+    bookmarked: Array.isArray(bookmarks) && bookmarks.length > 0,
+  };
 }
 
 async function createPost(userId, body, file) {
@@ -72,11 +84,6 @@ async function createPost(userId, body, file) {
     if (images.length > 5) throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Maximum 5 images allowed');
   }
 
-  let coverImage = null;
-  if (file) {
-    coverImage = file.path;
-  }
-
   if (githubUrl) {
     const existing = await postRepository.findByAuthorAndGithubUrl(userId, githubUrl);
     if (existing) {
@@ -84,6 +91,7 @@ async function createPost(userId, body, file) {
     }
   }
 
+  const coverImage = file ? await uploadService.uploadPostThumbnail(file) : null;
   const tagIds = await resolveTagIds(tags)
 
   const post = await postRepository.create({
@@ -114,7 +122,7 @@ async function updatePost(postId, userId, body, file) {
   const updateData = {};
   if (body.title !== undefined) updateData.title = body.title;
   if (body.content !== undefined) updateData.content = body.content;
-  if (file) updateData.coverImage = file.path;
+  if (file) updateData.coverImage = await uploadService.uploadPostThumbnail(file);
   if (body.coverImage !== undefined && !file) updateData.coverImage = body.coverImage;
   if (body.githubUrl !== undefined) updateData.githubUrl = body.githubUrl;
   if (body.tags !== undefined) {
@@ -160,7 +168,7 @@ async function deletePost(postId, userId) {
   if (existing.authorId !== userId) {
     throw new ApiError(HTTP_STATUS.FORBIDDEN, 'Not authorized to delete this post');
   }
-  await postRepository.remove(postId);
+  await postRepository.softDelete(postId, userId);
   return { ok: true };
 }
 

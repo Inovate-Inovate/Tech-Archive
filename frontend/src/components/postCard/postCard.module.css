@@ -2,12 +2,15 @@
     /*Post card colors*/
   --postCard-container: #f5f5f5;
   --postCard-children: #e3e3e3;
+  --postCard-hover: #ededed;
 }
 
 @media (prefers-color-scheme: dark) {
+    /* Current dark palette (Midnight) */
     :root {
-        --postCard-container:#323232;
-        --postCard-children: #343232;
+        --postCard-container: #23262b;
+        --postCard-children: #282c32;
+        --postCard-hover: #000000;
     };
 }
 
@@ -26,7 +29,7 @@
 }
 
 .container:hover{
-    background-color: var(--hover-icon);
+    background-color: var(--postCard-hover);
 }
 
 .thumbnail {
@@ -107,6 +110,20 @@
     flex-direction: row;
     justify-content: space-between;
     margin-top: 3px; 
+    padding-right: 44px;
+}
+
+.bookmarkIcon {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    z-index: 1;
 }
 
 .tag {

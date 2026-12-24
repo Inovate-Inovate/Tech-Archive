@@ -80,6 +80,11 @@
     border-radius: 100%;
 }
 
+/* Keep the search icons in place on hover; only highlight them */
+.searchBar span:hover {
+    transform: translateY(-50%);
+}
+
 /*parent of search bar*/
 
 .left, .center, .right {

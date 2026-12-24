@@ -1,6 +1,6 @@
 const { Router } = require('express');
 const postController = require('./post.controller');
-const { authenticate } = require('../../middleware/auth.middleware');
+const { authenticate, optionalAuthenticate } = require('../../middleware/auth.middleware');
 const { validate } = require('../../middleware/validate.middleware');
 const { uploadPostThumbnail, validateUploadedFile, handleMulterError } = require('../../middleware/upload.middleware');
 const { validateCreatePost, validateUpdatePost } = require('./post.validation');
@@ -9,7 +9,7 @@ const router = Router();
 
 router.get('/', postController.listPosts);
 router.post('/fetch-readme', authenticate, postController.fetchReadme);
-router.get('/:id', postController.getPost);
+router.get('/:id', optionalAuthenticate, postController.getPost);
 router.post(
   '/',
   authenticate,

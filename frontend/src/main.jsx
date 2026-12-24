@@ -12,6 +12,12 @@ import ResetPasswordPage from "./pages/resetPassword";
 import PostPage from "./pages/post";
 import ProfilePage from "./pages/userProfile";
 import SavedPostsPage from "./pages/savedPosts";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/admin/AdminRoute";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminOverview from "./pages/admin/AdminOverview";
+import AdminPosts from "./pages/admin/AdminPosts";
+import AdminTags from "./pages/admin/AdminTags";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -22,11 +28,23 @@ createRoot(document.getElementById("root")).render(
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/create-password" element={<CreatePasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/feed" element={<FeedPage />} />
-        <Route path="/saved" element={<SavedPostsPage />} />
-        <Route path="/post/:id" element={<PostPage />} />
-        <Route path="/create-post" element={<CreatePostPage />} />
-        <Route path="/profile/:username" element={<ProfilePage />} />
+        <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
+        <Route path="/saved" element={<ProtectedRoute><SavedPostsPage /></ProtectedRoute>} />
+        <Route path="/post/:id" element={<ProtectedRoute><PostPage /></ProtectedRoute>} />
+        <Route path="/create-post" element={<ProtectedRoute><CreatePostPage /></ProtectedRoute>} />
+        <Route path="/profile/:username" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminLayout />
+            </AdminRoute>
+          }
+        >
+          <Route index element={<AdminOverview />} />
+          <Route path="posts" element={<AdminPosts />} />
+          <Route path="tags" element={<AdminTags />} />
+        </Route>
         <Route path="/component-test" element={<ComponentTest />} />
       </Routes>
     </BrowserRouter>

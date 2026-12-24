@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { fetchReadme, uploadPost } from "../utils/api";
+import { serializePostSections } from "../utils/postUtils";
+import { useNavigate } from "react-router-dom";
 import Footer from "../components/footer/footer";
 import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
 import styles from "./createPost.module.css";
@@ -14,8 +16,10 @@ import LeftSidebarToggle from "../components/postPageComps/leftSidebar/leftSideb
 import SectionsSidebar from "../components/createPostComponents/sectionsSidebar/sectionsSidebar.jsx";
 import FullScreenDialog from "../components/dialogBoxes/fullScreenDialog/fullScreenDialog.jsx";
 import { getTags } from "../utils/api";
+import BtnLoader from "../components/loaders/btnLoader";
 
 export default function CreatePostPage() {
+  const navigate = useNavigate();
   //FORM PART VISIBILITY STATES
   const [part1Visible, setPart1Visible] = useState(true);
   const [part2Visible, setPart2Visible] = useState(false);
@@ -42,14 +46,6 @@ export default function CreatePostPage() {
       setSelectedFile(file);
       setThumbnailPreview(URL.createObjectURL(file));
     }
-  };
-
-  //For integration of cloudinay, upload image directly and get the url
-  const onFileUpload = () => {
-    const fileData = new FormData();
-    fileData.append("thumbnail", selectedFile, selectedFile.name);
-
-    //api call
   };
 
   //TAG MANAGEMENT
@@ -106,35 +102,69 @@ export default function CreatePostPage() {
   const [markdown, setMarkdown] = useState("");
 
   async function handlePost() {
-    allSections.map((section, index) => {
-      if (section[1].length < 50) {
-        showAlert("error", `Please provide more content for ${section[0]}`);
-        return;
+    if (submitting) return;
+
+    // Save the markdown currently in the editor into its section before validating.
+    const currentContent =
+      editorRef.current?.getMarkdown?.() ?? currenSectionContent ?? "";
+    const sections = allSections.map((section, index) => {
+      if (index === currentSection - 1) {
+        return [section[0], currentContent];
       }
-      if (section[1].length > 50000) {
-        showAlert("error", `Character limit exceeded in ${section[0]}`);
-        return;
-      }
+      return section;
     });
+    setAllSections(sections);
+
+    for (const [sectionName, sectionBody] of sections) {
+      const body = typeof sectionBody === "string" ? sectionBody : "";
+      if (body.trim().length < 50) {
+        showAlert("error", `Please provide more content for ${sectionName}`);
+        return;
+      }
+      if (body.length > 50000) {
+        showAlert("error", `Character limit exceeded in ${sectionName}`);
+        return;
+      }
+    }
+
+    const content = serializePostSections(sections);
 
     const postData = new FormData();
     postData.append("title", formData.title);
-    postData.append("content", allSections);
+    postData.append("content", content);
     postData.append("githubUrl", formData.githubUrl);
     postData.append("tags", JSON.stringify(formData.tags));
-    postData.append("thumbnail", selectedFile);
+    if (selectedFile) {
+      postData.append("thumbnail", selectedFile);
+    }
 
+    setSubmitting(true);
     try {
       const resp = await uploadPost(postData);
-      if (!resp.ok) {
-        showAlert("error", resp.statusText);
+      if (!resp?.success || !resp?.data?.id) {
+        showAlert("error", resp?.message || "Post upload failed");
         return;
       }
-      showAlert("success", "Uploaded succesfully");
+
+      showAlert("success", resp.message || "Uploaded successfully");
+      setFormData({ title: "", tags: [], githubUrl: "" });
+      setSelectedFile(null);
+      setThumbnailPreview(null);
+      setMarkdown("");
+      setAllSections([["Overview", ""]]);
+      setCurrentSection(1);
+      setCurrentSectionName("Overview");
+      setCurrentSectionContent("");
+      setShowLeftSidebar(false);
+      setPart1Visible(true);
+      setPart2Visible(false);
+      navigate(`/post/${resp.data.id}`);
     } catch (err) {
       const msg =
-        (err && err.error) || (err && err.msg) || "Post upload failed";
+        err?.message || err?.error || err?.msg || "Post upload failed";
       showAlert("error", msg);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -230,7 +260,7 @@ export default function CreatePostPage() {
   //SECTION MANAGEMENT//////////////////////
   //////////////////////////////////////////
 
-  const [allSections, setAllSections] = useState([["Overview", "Overview"]]);
+  const [allSections, setAllSections] = useState([["Overview", ""]]);
   const [currentSection, setCurrentSection] = useState(1);
   const [currentSectionName, setCurrentSectionName] = useState("");
   const [currenSectionContent, setCurrentSectionContent] =
@@ -554,14 +584,6 @@ export default function CreatePostPage() {
                           className={styles.thumbnailPreview}
                         ></img>
                       </label>
-
-                      <input
-                        id="thumbnailInput"
-                        type="file"
-                        accept="image/*"
-                        className={styles.hiddenFileInput}
-                        onChange={onFileChange}
-                      ></input>
                     </div>
                   )}
                 </div>
@@ -598,7 +620,7 @@ export default function CreatePostPage() {
                       </Button>
                     </div>
                   </div>
-                  <img src={addSectionGraphic} className={styles.graphic}></img>
+                  <img src={addSectionGraphic} className={styles.dialogGraphic}></img>
                 </FullScreenDialog>
               )}
               <div className={styles.formPart}>
@@ -660,6 +682,7 @@ export default function CreatePostPage() {
                       initialMD={markdown} //markdown to get the content of readme
                       editorRef={editorRef}
                       handleEditorError={editorErrorHandler}
+                      handleImageUploadError={(message) => showAlert("error", message)}
                     />
                   </div>
 
@@ -722,7 +745,7 @@ export default function CreatePostPage() {
                 <div className={styles.button}>
                   <Button
                     variant="primaryBlackLessPadding"
-                    status="active"
+                    status={submitting ? "disabled" : "active"}
                     onClick={handlePost}
                   >
                     {submitting ? <BtnLoader /> : "Post"}

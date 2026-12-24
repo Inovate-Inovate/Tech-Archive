@@ -23,8 +23,10 @@ async function createBookmark(username,postId) {
 async function deleteBookmark(username,postId) {
     return prisma.bookmark.delete({
         where: {
-            username,
-            postId
+            username_postId: {
+                username,
+                postId
+            }
         }
     })
 }
