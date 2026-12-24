@@ -7,53 +7,77 @@ import { useState, useEffect } from "react";
 import noPosts from "../assets/graphics/noPosts1.svg";
 import emailIcon from "../assets/graphics/email.svg";
 import EditUsername from "../components/profilePageComponents/editUsername";
-import EditPFP from "../components/profilePageComponents/setPFP";
+import avatarFallback from "../assets/avatars/avatar_placeholder.svg";
 import { useParams } from "react-router-dom";
-import { getUserProfile, getMyProfile } from "../utils/api";
+import { getUserProfile, getMyProfile, getUserPosts } from "../utils/api";
+
+function handleAvatarError(e) {
+  const img = e.currentTarget;
+  if (!img.dataset.fallbackApplied) {
+    img.dataset.fallbackApplied = "true";
+    img.src = avatarFallback;
+  }
+}
 
 export default function ProfilePage() {
+  const { username } = useParams();
+  const [profileData, setProfileData] = useState({});
+  const [editAccess, setEditAccess] = useState(false);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [postsLoading, setPostsLoading] = useState(false);
 
-  // get the username
-     const [profileData, setProfileData] = useState({});
-     const [editAccess, setEditAccess] = useState(false);
-     const { username } = useParams();
-     
-     useEffect(() => {
-      if (username === "me"){
-        setEditAccess(true);
-        return;
-      };
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProfile() {
+      setLoading(true);
+      setPosts([]);
+      setProfileData({});
       setEditAccess(false);
-     }, [username])
 
-    async function getMyProfileData() {
-    const response = await getMyProfile();
-    const data = response.data;
-    setProfileData(data);
-    
+      try {
+        const response =
+          username === "me"
+            ? await getMyProfile()
+            : await getUserProfile(username);
+        if (cancelled) return;
 
-    // check if post count > 1, then make a request to get the posts
-};
-
-  async function getProfileData(username) {
-        if (!username) return;
-        
-        const response = await getUserProfile(username);
-        const data = response.data;
+        const data = response.data || {};
         setProfileData(data);
-        console.log(data);
+        setEditAccess(Boolean(data.edit_access));
 
-        // check if post count > 1, then make a request to get the posts
-   };
+        if (data.username) {
+          setPostsLoading(true);
+          try {
+            const postsResponse = await getUserPosts(data.username);
+            if (!cancelled) {
+              setPosts(
+                Array.isArray(postsResponse?.data)
+                  ? postsResponse.data
+                  : [],
+              );
+            }
+          } catch (postErr) {
+            console.error("Failed to load user posts:", postErr?.message || postErr);
+          } finally {
+            if (!cancelled) setPostsLoading(false);
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Failed to load profile:", err?.message || err);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
 
-useEffect(() => {
-  if (editAccess) {
-    getMyProfileData();
-  } else{
-    getProfileData(username);
-  }
-}, [username]);
-
+    loadProfile();
+    return () => {
+      cancelled = true;
+    };
+  }, [username]);
 
   const [sideMenuToggleVisible, setSideMenuToggleVisible] = useState(false);
   const [sortDialogOpen, setSortDialogOpen] = useState(false);
@@ -76,12 +100,7 @@ useEffect(() => {
     editUsername ? setEditUsername(false) : setEditUsername(true);
   };
 
-  //Edit PFP dialog
-  const [editPFP, setEditPFP] = useState(false);
-
-  const closePFPEditDialog = () => {
-    editPFP ? setEditPFP(false) : setEditPFP(true);
-  };
+  const postCount = profileData._count?.posts ?? 0;
 
   return (
     <>
@@ -100,15 +119,15 @@ useEffect(() => {
         }`}
       >
         {(editAccess && editUsername) && <EditUsername closeBtnFunction={closeUsernameEditDialog} username={profileData.username} dialogStateFunc={setEditUsername}/>}
-        {(editAccess && editPFP) && <EditPFP closeBtnFunction={closePFPEditDialog}/>}
 
         <div className={styles.userDetailsContainer}>
           <div className={styles.profilePic}>
-            { editAccess && <span
-              className={`material-symbols-outlined icon ${styles.editProfilePic}`}
-            onClick={() => {setEditPFP(true)}} style={{boxSizing : "content-box"}}>
-              add_a_photo
-            </span>}
+            <img
+              src={profileData.avatar || avatarFallback}
+              onError={handleAvatarError}
+              className={styles.avatarImage}
+              alt={profileData.displayname || profileData.username || "User avatar"}
+            />
           </div>
           <div className={styles.userData}>
             <div className={styles.displayName}>{profileData.displayname}</div>
@@ -125,7 +144,7 @@ useEffect(() => {
                 </div>
                 GitHub
               </Button>
-            
+
               <Button variant="secondaryBlack" onClick={() => {window.location.href=`mailto:${profileData.email}?subject=With reference to your post on Tech Archive`}}>
                 <div className={styles.emailIcon}>
                   <img src={emailIcon} className={styles.linkIcons} />
@@ -139,10 +158,36 @@ useEffect(() => {
         {/* HR */}
         <div className={styles.hr}></div>
 
-        <div className={styles.noPostsYet}>
-          <img src={noPosts} className={styles.noPostGraphic}></img>
-          <span className={styles.noPostsLabel}>No Projects Yet</span>
-        </div>
+        {!loading && posts.length > 0 && (
+          <div className={styles.feed}>
+            {posts.map((post) => (
+              <PostCard
+                key={post.id}
+                postID={post.id}
+                title={post.title}
+                createdAt={post.createdAt}
+                thumbnail={post.coverImage}
+                author={post.author?.username}
+                profilePic={post.author?.avatar}
+                tags={(post.tags || [])
+                  .map((tagEntry) => tagEntry.tags?.name)
+                  .filter(Boolean)}
+                bookmarked={false}
+              />
+            ))}
+          </div>
+        )}
+
+        {!loading && postsLoading && posts.length === 0 && (
+          <p className={styles.noPostsLabel}>Loading projects...</p>
+        )}
+
+        {!loading && !postsLoading && posts.length === 0 && postCount === 0 && (
+          <div className={styles.noPostsYet}>
+            <img src={noPosts} className={styles.noPostGraphic}></img>
+            <span className={styles.noPostsLabel}>No Projects Yet</span>
+          </div>
+        )}
       </div>
     </>
   );

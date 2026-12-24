@@ -8,7 +8,7 @@ const router = Router();
 
 router.get('/me', authenticate, userController.getMe);
 router.put('/me', authenticate, validate(validateUpdateProfile), userController.updateMe);
-router.get('/:username', userController.getUserByUsername);
+router.get('/:username', authenticate, userController.getUserByUsername);
 router.put('/:username', authenticate, validate(validateUpdateUsername), userController.updateUsername);
 
 module.exports = router;

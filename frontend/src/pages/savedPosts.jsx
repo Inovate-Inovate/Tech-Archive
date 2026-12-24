@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
 import PostCard from "../components/postCard/postCard";
@@ -6,7 +6,7 @@ import SideMenuFixed from "../components/sideMenu/sideMenuFixed";
 import Alert from "../components/alertPopUP/alertPopUp.jsx";
 import BtnLoader from "../components/loaders/btnLoader.jsx";
 
-import { getPosts } from "../utils/api";
+import { viewbookmarks } from "../utils/api";
 import styles from "./feed.module.css";
 
 export default function SavedPostsPage() {
@@ -61,43 +61,39 @@ export default function SavedPostsPage() {
     // Prevent simultaneous requests or requests after the final page.
     if (loadingRef.current || !hasMoreRef.current) {
       return;
-    };
+    }
 
     loadingRef.current = true;
-
     setLoading(true);
     setError(null);
 
     try {
       const currentPage = pageRef.current;
 
-      // Assumes getPosts accepts a page number.
-      const response = await getPosts(currentPage);
+      const response = await viewbookmarks(currentPage);
+      const payload = response?.data || {};
+      const newPosts = Array.isArray(payload.posts) ? payload.posts : [];
+      const pagination = payload.pagination || {};
 
-      const newPosts = Array.isArray(response?.data)
-        ? response.data
-        : [];
-
-      console.log(`Received page ${currentPage}:`, newPosts);
-
-      if (newPosts.length === 0) {
-        hasMoreRef.current = false;
-        setHasMore(false);
-        return;
+      if (newPosts.length > 0) {
+        setPosts((previousPosts) => {
+          const seen = new Set(previousPosts.map((post) => post.id));
+          const uniquePosts = newPosts.filter((post) => !seen.has(post.id));
+          return [...previousPosts, ...uniquePosts];
+        });
+        pageRef.current += 1;
       }
 
-      setPosts((previousPosts) => [
-        ...previousPosts,
-        ...newPosts,
-      ]);
+      const nextHasMore =
+        newPosts.length > 0 &&
+        (typeof pagination.hasNext === "boolean" ? pagination.hasNext : true);
 
-      // Move to the next page only after a successful response.
-      pageRef.current += 1;
+      hasMoreRef.current = nextHasMore;
+      setHasMore(nextHasMore);
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Failed to load posts";
+        err?.message ||
+        (typeof err === "string" ? err : "Failed to load saved posts");
 
       setError(message);
       showAlert("error", message);
@@ -106,6 +102,12 @@ export default function SavedPostsPage() {
       setLoading(false);
     }
   }, []);
+
+  const retryLoad = () => {
+    if (loadingRef.current) return;
+    setError(null);
+    loadPosts();
+  };
 
   /////////////////////////////
   // Initial load
@@ -137,8 +139,6 @@ export default function SavedPostsPage() {
           return;
         }
 
-        console.log("Observer reached");
-
         // loadPosts contains its own duplicate-request guard.
         loadPosts();
       },
@@ -147,19 +147,15 @@ export default function SavedPostsPage() {
         root: null,
 
         // Fetch before the user reaches the exact bottom.
-        rootMargin: "0px",
-
-        threshold: 0.7,
+        rootMargin: "200px 0px",
+        threshold: 0.1,
       }
     );
 
     observer.observe(observerElement);
 
-    console.log("Observer created");
-
     return () => {
       observer.disconnect();
-      console.log("Observer disconnected");
     };
   }, [loading, hasMore, error, loadPosts]);
 
@@ -222,7 +218,14 @@ export default function SavedPostsPage() {
         <div className={styles.feed} ref={feedRef}>
           {initialLoading && <BtnLoader />}
 
-          {initialError && <h2>{error}</h2>}
+          {initialError && (
+            <div className={styles.errorState}>
+              <h2>{error}</h2>
+              <button type="button" className={styles.retryButton} onClick={retryLoad}>
+                Try again
+              </button>
+            </div>
+          )}
 
           {noPosts && <h2>No posts yet.</h2>}
 
@@ -231,28 +234,38 @@ export default function SavedPostsPage() {
               key={post.id}
               postID={post.id}
               title={post.title}
+              createdAt={post.createdAt}
               thumbnail={post.image}
               author={post.author?.username}
               profilePic={post.author?.avatar}
               tags={post.tags}
+              bookmarked={true}
             />
           ))}
 
           {/* Intersection observer sentinel */}
-          {hasMore && !initialError && (
+          {hasMore && !initialError && !error && (
             <div
               ref={observerElementRef}
               className={styles.observer}
               aria-hidden="true"
             ></div>
           )}
-        </div>
-    {/* currently this conditional button loader not working */}
-          {loadingMore && (
-            <div className={styles.infiniteLoader}>
-              <BtnLoader />
+
+          {error && posts.length > 0 && !loading && (
+            <div className={styles.loadMoreError}>
+              <span>{error}</span>
+              <button type="button" className={styles.retryButton} onClick={retryLoad}>
+                Try again
+              </button>
             </div>
           )}
+        </div>
+        {loadingMore && (
+          <div className={styles.infiniteLoader}>
+            <BtnLoader />
+          </div>
+        )}
 
           {!hasMore && posts.length > 0 && (
             <div className={styles.endMessage}>

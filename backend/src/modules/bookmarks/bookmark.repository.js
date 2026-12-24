@@ -1,7 +1,7 @@
 const { prisma } = require("../../config/prisma");
 
 async function findBookmark(username,postId) {
-    const bookmark = await prisma.bookmark.findUnique({
+    return prisma.bookmark.findUnique({
         where: {
             username_postId: {
                 username,
@@ -23,8 +23,10 @@ async function createBookmark(username,postId) {
 async function deleteBookmark(username,postId) {
     return prisma.bookmark.delete({
         where: {
-            username,
-            postId
+            username_postId: {
+                username,
+                postId
+            }
         }
     })
 }

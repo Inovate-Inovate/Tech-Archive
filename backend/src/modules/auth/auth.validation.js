@@ -1,10 +1,19 @@
 const validator = require('validator');
+const env = require('../../config/env');
+
+const ALLOWED_EMAIL_DOMAIN = 'iitbhilai.ac.in';
+// Disabled for now so any email can register. Set RESTRICT_EMAIL_DOMAIN=true
+// in backend/.env to restrict emails to @iitbhilai.ac.in again.
+const RESTRICT_EMAIL_DOMAIN = env.RESTRICT_EMAIL_DOMAIN;
 
 function validateEmail(email) {
   if (!email) return 'Email required';
   if (!validator.isEmail(email)) return 'Invalid email';
-  if (!email.toLowerCase().endsWith('@iitbhilai.ac.in')) {
-    return 'Email must be an @iitbhilai.ac.in address';
+  if (
+    RESTRICT_EMAIL_DOMAIN &&
+    !email.toLowerCase().endsWith(`@${ALLOWED_EMAIL_DOMAIN}`)
+  ) {
+    return `Email must be an @${ALLOWED_EMAIL_DOMAIN} address`;
   }
   return null;
 }
@@ -26,8 +35,11 @@ function validateRegister(body) {
 }
 
 function validateSetPassword(body) {
-  const { email, password } = body || {};
+  const { email, password, verificationToken } = body || {};
   if (!email || !password) return 'Email and password required';
+  if (typeof verificationToken !== 'string' || verificationToken.trim().length === 0) {
+    return 'Email verification required';
+  }
   const emailErr = validateEmail(email);
   if (emailErr) return emailErr;
   if (/\s/.test(password)) return 'Password must not contain spaces';
@@ -56,8 +68,11 @@ function validateSignin(body) {
 }
 
 function validateResetPassword(body) {
-  const { email, password } = body || {};
+  const { email, password, verificationToken } = body || {};
   if (!email || !password) return 'Email and password required';
+  if (typeof verificationToken !== 'string' || verificationToken.trim().length === 0) {
+    return 'Email verification required';
+  }
   const emailErr = validateEmail(email);
   if (emailErr) return emailErr;
   if (/\s/.test(password)) return 'Password must not contain spaces';

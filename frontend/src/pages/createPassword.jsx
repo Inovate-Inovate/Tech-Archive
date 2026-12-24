@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { setPassword } from "../utils/api";
 import BtnLoader from "../components/loaders/btnLoader";
 import PasswordField from "../components/passwordField/passwordField";
+import { cacheAuthRole } from "../utils/auth";
 
 export default function CreatePasswordPage() {
   const navigate = useNavigate();
@@ -19,15 +20,18 @@ export default function CreatePasswordPage() {
   });
 
   const [email, setEmail] = useState("");
+  const [verificationToken, setVerificationToken] = useState("");
 
-  // Get email from sessionStorage (set after OTP verification)
+  // Get email + short-lived verification token (set after OTP verification)
   useEffect(() => {
     const storedEmail = sessionStorage.getItem("registrationEmail");
-    if (storedEmail) {
+    const storedToken = sessionStorage.getItem("registrationVerificationToken");
+    if (storedEmail && storedToken) {
       setEmail(storedEmail);
+      setVerificationToken(storedToken);
     } else {
-      // No email in session, redirect to register
-      showAlert("info", "Redirecting to create account");
+      // No verified session, redirect to register
+      showAlert("info", "Please verify your email first");
       navigate("/register");
     }
   }, [navigate]);
@@ -94,12 +98,21 @@ export default function CreatePasswordPage() {
     e.preventDefault();
 
     if (!validatePasswords()) return;
+    if (!verificationToken) {
+      showAlert("error", "Email verification expired. Please verify your email again.");
+      return;
+    }
     setLoading(true);
 
     try {
-      await setPassword(email, formData.password);
+      const result = await setPassword(email, formData.password, verificationToken);
+      if (result.data?.token) {
+        localStorage.setItem("auth_token", result.data.token);
+        cacheAuthRole(result.data.user?.role);
+      }
       showAlert("success", "Taking you to the feed...");
       sessionStorage.removeItem("registrationEmail");
+      sessionStorage.removeItem("registrationVerificationToken");
       setTimeout(() => {
         navigate("/feed");
       }, 1500);

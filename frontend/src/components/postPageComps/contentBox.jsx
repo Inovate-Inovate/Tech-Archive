@@ -1,57 +1,47 @@
 import styles from "./contentBox.module.css";
 import Markdown from "react-markdown";
-import remarkGfm from 'remark-gfm';
+import remarkGfm from "remark-gfm";
+import { calculateReadTime, parseMarkdownSections } from "../../utils/postUtils";
 
-export default function ContentBox({ sectionName="", readTime="", currentSection="", totalSections="", content="" }) {
-const markdown = `
-# Tech-Archive
-
-
-## Prerequisites
-
-- Node.js 18+
-- npm
-
-Local Setup Guide
-
-# Ubuntu
-sudo apt install postgresql postgresql-contrib
-sudo systemctl start postgresql
-
-# Create database
-sudo -u postgres createdb tech_archive_dev
-
-### 3. Run
-
-Open two terminals:
-
-
-# Terminal 1 — Backend (port 4000)
-cd backend
-npm run dev
-
-# Terminal 2 — Frontend (port 5173)
-cd frontend
-VITE_API_URL=http://localhost:4000 npx vite --host
-
-`;
-console.log(content);
+export default function ContentBox({
+  content = "",
+  blocks = [],
+  activeSectionId = "",
+}) {
+  const markdownBlocks = blocks.length > 0 ? blocks : parseMarkdownSections(content);
+  const sectionBlocks = markdownBlocks.filter((block) => block.title);
+  const activeIndex = sectionBlocks.findIndex((block) => block.id === activeSectionId);
+  const activeSection = activeIndex >= 0 ? sectionBlocks[activeIndex] : sectionBlocks[0];
+  // Only the selected section is shown; Previous/Next and the sidebar switch it.
+  const activeBlock = activeSection || markdownBlocks[0];
+  const readTime = calculateReadTime(content);
 
   return (
     <>
       <div className={styles.container}>
         <div className={styles.contentHeader}>
-        <div className={styles.subsectionTitle}>
-          Overview
-        </div>
-        <div className={styles.readTimeAndSecNum}>
-          11 minutes read | Section 1 of 6
-        </div>
+          <div className={styles.subsectionTitle}>
+            {activeSection?.title || "Content"}
+          </div>
+          <div className={styles.readTimeAndSecNum}>
+            {readTime} min read
+            {sectionBlocks.length > 0
+              ? ` | Section ${(activeIndex >= 0 ? activeIndex : 0) + 1} of ${sectionBlocks.length}`
+              : ""}
+          </div>
         </div>
         <div className={styles.content}>
-        <Markdown remarkPlugins={[remarkGfm]}>
-        {content}
-        </Markdown>
+          {activeBlock && (
+            <section
+              key={activeBlock.id}
+              id={activeBlock.id}
+              className={styles.contentBlock}
+            >
+              <Markdown remarkPlugins={[remarkGfm]}>
+                {activeBlock.markdown}
+              </Markdown>
+            </section>
+          )}
         </div>
       </div>
     </>

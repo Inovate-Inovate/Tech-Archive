@@ -2,18 +2,20 @@ const { prisma } = require("../../config/prisma");
 const { mapPostToFeedCard } = require("./feed.mapper");
 const NotFoundError = require("../../errors/NotFoundError");
 
-const getAllPosts = async (page,limit) => {
+const getAllPosts = async (page,limit,username) => {
 
     const skip = (page-1)*limit;
 
     const [posts,totalPosts] = await prisma.$transaction([ 
     prisma.post.findMany({
+        where: { deletedAt: null },
         skip,
         take:limit,
         select: {
             id: true,
             title: true,
             coverImage: true,
+            createdAt: true,
             author: {
                 select: {
                     username: true,
@@ -29,12 +31,17 @@ const getAllPosts = async (page,limit) => {
                     }
                 }
             },
+            bookmarks: {
+                where: { username },
+                select: { postId: true },
+                take: 1
+            },
         },
         orderBy:{
             createdAt : "desc"
         }
     }),
-    prisma.post.count()
+    prisma.post.count({ where: { deletedAt: null } })
     ])
 
     const mappedPosts = posts.map(mapPostToFeedCard);

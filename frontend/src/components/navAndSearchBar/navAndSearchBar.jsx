@@ -35,6 +35,11 @@ import Sort from "./sort/sort.jsx";
 import { getMyProfile, getUserProfile } from "../../utils/api.js";
 import { useNavigate } from "react-router-dom";
 
+// Search & sort are hidden for the first deployment. The search bars, Sort
+// dialog and their API helpers are kept intact — set this to true to bring
+// the UI back in a later release.
+const SHOW_SEARCH_AND_SORT = false;
+
 export default function NavWithSearch({ className, sideMenuVisible, setSideMenuVisible, sortDialogOpen, setSortDialogOpen, selectedOption, withPostButton="true", sticky="true"}) {
 
   const navigate = useNavigate();
@@ -108,10 +113,10 @@ export default function NavWithSearch({ className, sideMenuVisible, setSideMenuV
   return (
     <>
       <div className={className}>
-        {sortDialogOpen && <Sort closeSortDialog={closeSortDialog}/>}
+        {SHOW_SEARCH_AND_SORT && sortDialogOpen && <Sort closeSortDialog={closeSortDialog}/>}
         <div className={`${styles.container} ${sticky ? styles.sticky : ""}`}>
           {/*searchbar for mobile devices ( < 600px ), visible when search icon is clicked*/}
-          {isSearchBarVisible && onSmallDevice && (
+          {SHOW_SEARCH_AND_SORT && isSearchBarVisible && onSmallDevice && (
             <SearchBarSmall
               searchQuery={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -119,6 +124,7 @@ export default function NavWithSearch({ className, sideMenuVisible, setSideMenuV
               clearSearchBar={clearSearchBar}
               isSearchBarVisible={isSearchBarVisible}
               hideSearchBar={handleLeftArrowClick}
+              setSortDialogOpen={setSortDialogOpen}
             />
           )}
 
@@ -130,6 +136,7 @@ export default function NavWithSearch({ className, sideMenuVisible, setSideMenuV
                 <h2 className={styles.title}>Tech Archive</h2>
               </div>
 
+              {SHOW_SEARCH_AND_SORT && (
               <div className={styles.center}>
                 <div className={styles.searchBar}>
                   <input
@@ -164,6 +171,7 @@ export default function NavWithSearch({ className, sideMenuVisible, setSideMenuV
                 </div>
                 <span className={`material-symbols-outlined icon`} onClick={(e) => {setSortDialogOpen(true)}}>sort</span>
               </div>
+              )}
 
               <div className={styles.right}>
                 {showPostButton && <Link to={"/create-post"}><Button variant="secondaryBlack" status="active">

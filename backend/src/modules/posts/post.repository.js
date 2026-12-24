@@ -10,7 +10,7 @@ const postInclude = {
 };
 
 async function findAll({ author, search }) {
-  const where = {};
+  const where = { deletedAt: null };
   if (author) where.author = { username: author };
   if (search) {
     where.OR = [
@@ -28,10 +28,21 @@ async function findAll({ author, search }) {
   return posts;
 }
 
-async function findById(id) {
-  return prisma.post.findUnique({
-    where: { id },
-    include: postInclude,
+async function findById(id, username) {
+  return prisma.post.findFirst({
+    where: { id, deletedAt: null },
+    include: {
+      ...postInclude,
+      ...(username
+        ? {
+            bookmarks: {
+              where: { username },
+              select: { postId: true },
+              take: 1,
+            },
+          }
+        : {}),
+    },
   });
 }
 
@@ -83,8 +94,11 @@ async function findByAuthorAndGithubUrl(authorId, githubUrl) {
   });
 }
 
-async function remove(id) {
-  return prisma.post.delete({ where: { id } });
+async function softDelete(id, deletedById) {
+  return prisma.post.update({
+    where: { id },
+    data: { deletedAt: new Date(), deletedById },
+  });
 }
 
-module.exports = { findAll, findById, create, update, remove, findByAuthorAndGithubUrl };
+module.exports = { findAll, findById, create, update, softDelete, findByAuthorAndGithubUrl };

@@ -6,9 +6,10 @@ import LeftSidebarToggle from "../components/postPageComps/leftSidebar/leftSideb
 import PostDetails from "../components/postPageComps/postDetails.jsx";
 import ContentBox from "../components/postPageComps/contentBox.jsx";
 import Button from "../components/buttons/button.jsx";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { viewpost } from "../utils/api.js";
+import { parseMarkdownSections } from "../utils/postUtils.js";
 
 export default function PostPage() {
   //extracting the post ID from the URL
@@ -20,16 +21,48 @@ export default function PostPage() {
   async function getPostData() {
     if (!id) return;
 
-    const response = await viewpost(id);
-    const data = response.data;
-    setPostData(data);
-    console.log(data);
+    try {
+      const response = await viewpost(id);
+      const data = response.data;
+      setPostData(data);
+    } catch (err) {
+      console.error("Failed to load post:", err?.message || err);
+    }
   }
 
   //effect to get the post data
   useEffect(() => {
     getPostData();
   }, [id]);
+
+  const content = postData.content || "";
+  const blocks = useMemo(() => parseMarkdownSections(content), [content]);
+  const sections = useMemo(
+    () => blocks.filter((block) => block.title),
+    [blocks],
+  );
+
+  const [activeSectionId, setActiveSectionId] = useState("");
+
+  useEffect(() => {
+    if (sections.length > 0 && !sections.some((section) => section.id === activeSectionId)) {
+      setActiveSectionId(sections[0].id);
+    }
+  }, [sections, activeSectionId]);
+
+  const activeSectionIndex = sections.findIndex(
+    (section) => section.id === activeSectionId,
+  );
+
+  function handleSectionClick(sectionId) {
+    setActiveSectionId(sectionId);
+    setShowLeftSidebar(false);
+    setTimeout(() => {
+      document
+        .getElementById(sectionId)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
+  }
 
   //LeftSidebar is not collapsable and it is for >768px
   //LeftsidebarToggle is collapsable
@@ -67,31 +100,60 @@ export default function PostPage() {
         />
         <LeftSidebar
           className={styles.leftSideBar}
-          selectedOption="overview"
+          selectedOption={activeSectionId || sections[0]?.id || "overview"}
           githubUrl={postData.githubUrl}
-          author={postData.author}
+          author={postData.author || {}}
+          sections={sections}
+          onSectionClick={handleSectionClick}
         />
         {showLeftSidebar && (
           <LeftSidebarToggle
             className={styles.leftSideBarToggle}
-            selectedOption="overview"
+            selectedOption={activeSectionId || sections[0]?.id || "overview"}
             closeBtnFunction={handleCloseLeftSidebar}
             githubUrl={postData.githubUrl}
-            author={postData.author}
+            author={postData.author || {}}
+            sections={sections}
+            onSectionClick={handleSectionClick}
           />
         )}
         <PostDetails
+          postID={id}
           title={postData.title}
           tags={postData.tags}
-          author={postData.author}
+          author={postData.author || {}}
+          createdAt={postData.createdAt}
+          bookmarked={Boolean(postData.bookmarked)}
           content={postData.content}
           showLeftSidebar={handleViewAllSectionsClick}
         />
-        <ContentBox content={postData.content} />
+        <ContentBox
+          content={content}
+          blocks={blocks}
+          activeSectionId={activeSectionId || sections[0]?.id || ""}
+        />
         <div className={styles.navButtons}>
-          <Button variant="tertiaryWhite">Previous</Button>
+          {activeSectionIndex > 0 && (
+            <Button
+              variant="tertiaryWhite"
+              onClick={() => {
+                handleSectionClick(sections[activeSectionIndex - 1].id);
+              }}
+            >
+              Previous
+            </Button>
+          )}
 
-          <Button variant="tertiaryBlack">Next Section</Button>
+          {activeSectionIndex >= 0 && activeSectionIndex < sections.length - 1 && (
+            <Button
+              variant="tertiaryBlack"
+              onClick={() => {
+                handleSectionClick(sections[activeSectionIndex + 1].id);
+              }}
+            >
+              Next Section
+            </Button>
+          )}
         </div>
       </div>
     </>

@@ -1,9 +1,19 @@
 //It is a child of navAndSearchBar
 
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import styles from "./sideMenuToggle.module.css"
+import useIsAdmin from "../../hooks/useIsAdmin"
 
 export default function SideMenuToggle({ className, selectedOption, closeBtnFunction }) {
+    const navigate = useNavigate();
+    const isAdmin = useIsAdmin();
+
+    function handleLogout() {
+        localStorage.clear();
+        sessionStorage.clear();
+        navigate("/login");
+    }
+
     return(
         <>
         <div className={className}>
@@ -49,6 +59,20 @@ export default function SideMenuToggle({ className, selectedOption, closeBtnFunc
         <label className={styles.option_name}>You</label>
         </div>
         </Link>
+
+        {isAdmin && (
+        <Link to={"/admin"}>
+        <div className={`${styles.option} ${selectedOption === "admin" ? "selected" : ""}`}>
+        <span className={`material-symbols-outlined icon ${selectedOption === "admin" ? "filled" : ""}`}>admin_panel_settings</span>
+        <label className={styles.option_name}>Admin</label>
+        </div>
+        </Link>
+        )}
+
+        <div className={styles.option} onClick={handleLogout}>
+        <span className="material-symbols-outlined icon">logout</span>
+        <label className={styles.option_name}>Logout</label>
+        </div>
 
        </div>
        </div>

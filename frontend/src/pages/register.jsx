@@ -9,6 +9,7 @@ import validator from "validator";
 import BtnLoader from "../components/loaders/btnLoader";
 import OTPModal from "../components/OTPfield/OTPModal";
 import { register as apiRegister } from "../utils/api";
+import { getEmailDomainError, RESTRICT_EMAIL_DOMAIN } from "../utils/emailPolicy";
 import { useNavigate, Link } from "react-router-dom";
 
 export default function RegisterPage() {
@@ -36,8 +37,9 @@ export default function RegisterPage() {
       return false;
     }
 
-    if (!email.toLowerCase().endsWith("@iitbhilai.ac.in")) {
-      showAlert("error", "Use your institute email (@iitbhilai.ac.in)");
+    const domainError = getEmailDomainError(email);
+    if (domainError) {
+      showAlert("error", domainError);
       return false;
     }
 
@@ -94,8 +96,9 @@ export default function RegisterPage() {
     }
   }
 
-  function handleVerified() {
+  function handleVerified(verificationToken) {
     sessionStorage.setItem("registrationEmail", email);
+    sessionStorage.setItem("registrationVerificationToken", verificationToken);
     setVerified(true);
     setTimeout(() => {
       navigate("/create-password");
@@ -119,7 +122,7 @@ export default function RegisterPage() {
         {verified && (
           <div style={{ padding: "40px", textAlign: "center" }}>
             <h1>Account Verified!</h1>
-            <p>Redirecting to login...</p>
+            <p>Redirecting to password setup...</p>
           </div>
         )}
 
@@ -194,7 +197,7 @@ export default function RegisterPage() {
                   <div className={styles.inputGroup}>
                     <label>Email address</label>
                     <input
-                      placeholder="example@iitbhilai.ac.in"
+                      placeholder={RESTRICT_EMAIL_DOMAIN ? "example@iitbhilai.ac.in" : "you@example.com"}
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     ></input>

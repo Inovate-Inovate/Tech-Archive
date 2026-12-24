@@ -2,11 +2,13 @@
   "name": "tech-archive-backend",
   "version": "2.0.0",
   "description": "Tech Archive API - Modular Express backend with Prisma",
-  "main": "src/server.js",
+  "main": "src/utils/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
+    "start": "node src/utils/server.js",
+    "dev": "nodemon --watch src --watch .env src/utils/server.js",
     "seed": "node prisma/seed.js",
+    "admin:grant": "node scripts/adminRole.js grant",
+    "admin:revoke": "node scripts/adminRole.js revoke",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

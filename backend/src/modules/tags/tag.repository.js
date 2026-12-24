@@ -1,8 +1,13 @@
-const prisma = require("../../config/prisma");
+const { prisma } = require("../../config/prisma");
 
 
 const getAllTagsfromDB = async () => {
     return prisma.tags.findMany({
+        where: {
+            posts: {
+                some: { post: { deletedAt: null } },
+            },
+        },
         select: {
             id: true,
             name: true,
@@ -17,11 +22,12 @@ const getAllTagsfromDB = async () => {
 const getTagSpecificPostsFromDB = async (page, limit, tags = []) => {
     const skip = (page - 1) * limit;
 
-    const where = {};
+    const where = {
+        deletedAt: null,
+    };
 
     if (tags.length > 0) {
-        const where = {
-            tags: {
+        where.tags = {
                 some: {
                     tags: {
                         slug: {
@@ -31,7 +37,7 @@ const getTagSpecificPostsFromDB = async (page, limit, tags = []) => {
                 }
             }
         };
-    }
+    
 
     const [posts, totalPosts] = await prisma.$transaction([
         prisma.post.findMany({

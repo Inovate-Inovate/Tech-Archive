@@ -78,6 +78,8 @@ const searchFromPosts = async (query, skip, limit) => {
             ON t.id = pt."tagId"
 
         WHERE
+            p."deletedAt" IS NULL
+            AND
             (
                 setweight(
                     to_tsvector(
@@ -146,6 +148,8 @@ const searchFromPosts = async (query, skip, limit) => {
                 ON t.id = pt."tagId"
 
             WHERE
+                p."deletedAt" IS NULL
+                AND
                 (
                     to_tsvector(
                         'english',

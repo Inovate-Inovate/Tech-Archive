@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { fetchReadme, uploadPost } from "../utils/api";
+import { serializePostSections } from "../utils/postUtils";
+import { useNavigate } from "react-router-dom";
 import Footer from "../components/footer/footer";
 import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
 import styles from "./createPost.module.css";
@@ -13,11 +15,14 @@ import MdEditor from "../components/mdx_md_editor/mdx_md_editor";
 import LeftSidebarToggle from "../components/postPageComps/leftSidebar/leftSidebarToggle.jsx";
 import SectionsSidebar from "../components/createPostComponents/sectionsSidebar/sectionsSidebar.jsx";
 import FullScreenDialog from "../components/dialogBoxes/fullScreenDialog/fullScreenDialog.jsx";
+import { getTags } from "../utils/api";
+import BtnLoader from "../components/loaders/btnLoader";
 
 export default function CreatePostPage() {
+  const navigate = useNavigate();
   //FORM PART VISIBILITY STATES
-  const [part1Visible, setPart1Visible] = useState(false);
-  const [part2Visible, setPart2Visible] = useState(true);
+  const [part1Visible, setPart1Visible] = useState(true);
+  const [part2Visible, setPart2Visible] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -43,25 +48,20 @@ export default function CreatePostPage() {
     }
   };
 
-  //For integration of cloudinay, upload image directly and get the url
-  const onFileUpload = () => {
-    const fileData = new FormData();
-    fileData.append("thumbnail", selectedFile, selectedFile.name);
-
-    //api call
-  };
-
   //TAG MANAGEMENT
-  const allTags = [
-    "ECE",
-    "CSE",
-    "Robotics",
-    "CAD",
-    "Mechanical",
-    "Research",
-    "Physics",
-    "Electrical",
-  ];
+  const [allTags, setAllTags] = useState([]);
+
+  async function getAllTags() {
+    const res = await getTags();
+    const data = res.data;
+    console.log(data);
+    setAllTags(data.map((tagArr) => tagArr.name));
+    console.log("AllTags", allTags);
+  }
+
+  useEffect(() => {
+    getAllTags();
+  }, []);
 
   const [showTagMenu, setShowTagMenu] = useState(false);
   const tagMenuRef = useRef(null);
@@ -102,38 +102,69 @@ export default function CreatePostPage() {
   const [markdown, setMarkdown] = useState("");
 
   async function handlePost() {
-    const obtainedMD = editorRef.current.getMarkdown();
-    if (!(obtainedMD.length > 50)) {
-      showAlert("error", "Please provide more detailed documentation");
-      return;
+    if (submitting) return;
+
+    // Save the markdown currently in the editor into its section before validating.
+    const currentContent =
+      editorRef.current?.getMarkdown?.() ?? currenSectionContent ?? "";
+    const sections = allSections.map((section, index) => {
+      if (index === currentSection - 1) {
+        return [section[0], currentContent];
+      }
+      return section;
+    });
+    setAllSections(sections);
+
+    for (const [sectionName, sectionBody] of sections) {
+      const body = typeof sectionBody === "string" ? sectionBody : "";
+      if (body.trim().length < 50) {
+        showAlert("error", `Please provide more content for ${sectionName}`);
+        return;
+      }
+      if (body.length > 50000) {
+        showAlert("error", `Character limit exceeded in ${sectionName}`);
+        return;
+      }
     }
 
-    if (obtainedMD.length > 50000) {
-      showAlert("error", "Document exceeds the character limit (50,000)");
-      return;
-    }
-
-    //inculcate the changes the user has made into the markdown state
-    setMarkdown(obtainedMD);
+    const content = serializePostSections(sections);
 
     const postData = new FormData();
     postData.append("title", formData.title);
-    postData.append("content", obtainedMD);
+    postData.append("content", content);
     postData.append("githubUrl", formData.githubUrl);
     postData.append("tags", JSON.stringify(formData.tags));
-    postData.append("thumbnail", selectedFile);
+    if (selectedFile) {
+      postData.append("thumbnail", selectedFile);
+    }
 
+    setSubmitting(true);
     try {
       const resp = await uploadPost(postData);
-      if (!resp.ok) {
-        showAlert("error", resp.statusText);
+      if (!resp?.success || !resp?.data?.id) {
+        showAlert("error", resp?.message || "Post upload failed");
         return;
       }
-      showAlert("success", "Uploaded succesfully");
+
+      showAlert("success", resp.message || "Uploaded successfully");
+      setFormData({ title: "", tags: [], githubUrl: "" });
+      setSelectedFile(null);
+      setThumbnailPreview(null);
+      setMarkdown("");
+      setAllSections([["Overview", ""]]);
+      setCurrentSection(1);
+      setCurrentSectionName("Overview");
+      setCurrentSectionContent("");
+      setShowLeftSidebar(false);
+      setPart1Visible(true);
+      setPart2Visible(false);
+      navigate(`/post/${resp.data.id}`);
     } catch (err) {
       const msg =
-        (err && err.error) || (err && err.msg) || "Post upload failed";
+        err?.message || err?.error || err?.msg || "Post upload failed";
       showAlert("error", msg);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -205,7 +236,7 @@ export default function CreatePostPage() {
 
   //ALERT
   const [alert, setAlert] = useState(null);
-
+  const alertRef = useRef(null);
   function showAlert(type, msg) {
     setAlert({
       type,
@@ -215,8 +246,8 @@ export default function CreatePostPage() {
 
   useEffect(() => {
     if (!alert) return;
-
-    setTimeout(() => {
+    clearTimeout(alertRef.current);
+    alertRef.current = setTimeout(() => {
       setAlert(null);
     }, 3000);
   }, [alert]);
@@ -229,10 +260,11 @@ export default function CreatePostPage() {
   //SECTION MANAGEMENT//////////////////////
   //////////////////////////////////////////
 
-  const [allSections, setAllSections] = useState([["Overview", "Overview"]]);
+  const [allSections, setAllSections] = useState([["Overview", ""]]);
   const [currentSection, setCurrentSection] = useState(1);
   const [currentSectionName, setCurrentSectionName] = useState("");
-  const [currenSectionContent, setCurrentSectionContent] = useState("dddddddddd");
+  const [currenSectionContent, setCurrentSectionContent] =
+    useState("");
 
   //handling sections sidebar logic
   const [showLeftSidebar, setShowLeftSidebar] = useState(false);
@@ -273,7 +305,6 @@ export default function CreatePostPage() {
 
         if (updatedName.length === 0) return;
         console.log("NewName", updatedName);
-
 
         const updatedSections = allSections;
 
@@ -333,7 +364,7 @@ export default function CreatePostPage() {
       addSectionInputRef.current.focus();
       return;
     }
-    setAllSections((prev) => ([...prev, [newSectionName, ""]]));
+    setAllSections((prev) => [...prev, [newSectionName, ""]]);
     setNewSectionName("");
     setAddSectionVisible(false);
     showAlert("success", "Section added");
@@ -343,13 +374,56 @@ export default function CreatePostPage() {
     console.log(allSections);
   }, [allSections]);
 
-
   //////////////////////////////////////////
   //navigating between sections
-  function changeSection(sectionNum){
-    setCurrentSection(sectionNum);
-  };
+  function changeSection(sectionNum) {
+    //SAVE THE CONTENT in allSections for that section
+    const content = editorRef.current.getMarkdown();
+    setAllSections((prev) =>
+      prev.map((entry, index) => {
+        if (index !== currentSection - 1) {
+          return entry;
+        }
+        return [entry[0], content];
+      }),
+    );
 
+    let nextContent = "";
+    if (allSections[sectionNum - 1]) {
+      nextContent = allSections[sectionNum - 1][1];
+    }
+    //change the section
+    setCurrentSection(sectionNum);
+    //fill the editor with next section's content
+
+    console.log("Next content", nextContent);
+
+    if (nextContent.length === 0) {
+      editorRef.current.setMarkdown(`## Write the content here...`);
+      return;
+    }
+    editorRef.current.setMarkdown(nextContent);
+  }
+
+  //delete sections
+  function deleteSection(sectionNum) {
+    if (allSections.length === 1) {
+      showAlert("info", "Atleast one section should exist");
+      return;
+    }
+    setAllSections((prev) =>
+      prev.filter((_, index) => index !== sectionNum - 1),
+    );
+  }
+
+  useEffect(() => {
+    console.log(
+      "All sections: ",
+      allSections,
+      "\nCurrentSection: ",
+      currentSectionName,
+    );
+  }, [allSections, currentSectionName]);
   return (
     <>
       {/* Navigation Bar non-sticky*/}
@@ -370,6 +444,7 @@ export default function CreatePostPage() {
           selectedOption={currentSectionName}
           sections={allSections}
           changeSection={changeSection}
+          deleteSection={deleteSection}
           closeBtnFunction={handleCloseLeftSidebar}
         />
       )}
@@ -509,14 +584,6 @@ export default function CreatePostPage() {
                           className={styles.thumbnailPreview}
                         ></img>
                       </label>
-
-                      <input
-                        id="thumbnailInput"
-                        type="file"
-                        accept="image/*"
-                        className={styles.hiddenFileInput}
-                        onChange={onFileChange}
-                      ></input>
                     </div>
                   )}
                 </div>
@@ -553,7 +620,7 @@ export default function CreatePostPage() {
                       </Button>
                     </div>
                   </div>
-                  <img src={addSectionGraphic} className={styles.graphic}></img>
+                  <img src={addSectionGraphic} className={styles.dialogGraphic}></img>
                 </FullScreenDialog>
               )}
               <div className={styles.formPart}>
@@ -610,46 +677,82 @@ export default function CreatePostPage() {
                 </div>
 
                 <div className={styles.editorContainer}>
-                  <MdEditor
-                    initialMD={currenSectionContent} //markdown to get the content of readme
-                    editorRef={editorRef}
-                    handleEditorError={editorErrorHandler}
-                  />
+                  <div className={styles.editor}>
+                    <MdEditor
+                      initialMD={markdown} //markdown to get the content of readme
+                      editorRef={editorRef}
+                      handleEditorError={editorErrorHandler}
+                      handleImageUploadError={(message) => showAlert("error", message)}
+                    />
+                  </div>
+
+                  {/* Section Nav Buttons */}
+                  <div className={styles.navButtons}>
+                    {currentSection > 1 && (
+                      <Button
+                        variant="tertiaryWhite"
+                        onClick={() => {
+                          changeSection(currentSection - 1);
+                        }}
+                      >
+                        Previous
+                      </Button>
+                    )}
+                    {!(
+                      allSections.length > 1 &&
+                      currentSection === allSections.length
+                    ) && (
+                      <Button
+                        variant="tertiaryBlack"
+                        status={
+                          currentSection < allSections.length
+                            ? "active"
+                            : "disabled"
+                        }
+                        onClick={() => changeSection(currentSection + 1)}
+                      >
+                        Next Section
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             </>
           )}
 
-          {/* Post Button */}
+          {/* Buttons */}
           {part2Visible && (
-            <div className={styles.postAndBackButtonContainer}>
-              <div className={styles.button}>
-                <Button
-                  variant="primaryWhiteLessPadding"
-                  status="active"
-                  onClick={() => {
-                    setPart1Visible(true);
-                    setPart2Visible(false);
-                  }}
-                >
-                  <span
-                    className={`${"material-symbols-outlined"} ${styles.backButton}`}
+            <>
+              {/* Post and Back Button */}
+              <div className={styles.postAndBackButtonContainer}>
+                <div className={styles.button}>
+                  <Button
+                    variant="primaryWhiteLessPadding"
+                    status="active"
+                    onClick={() => {
+                      setPart1Visible(true);
+                      setPart2Visible(false);
+                    }}
                   >
-                    arrow_back
-                  </span>
-                </Button>
-              </div>
+                    <span
+                      className={`${"material-symbols-outlined"} ${styles.backButton}`}
+                    >
+                      arrow_back
+                    </span>
+                  </Button>
+                </div>
 
-              <div className={styles.button}>
-                <Button
-                  variant="primaryBlackLessPadding"
-                  status="active"
-                  onClick={handlePost}
-                >
-                  {submitting ? <BtnLoader /> : "Post"}
-                </Button>
+                <div className={styles.button}>
+                  <Button
+                    variant="primaryBlackLessPadding"
+                    status={submitting ? "disabled" : "active"}
+                    onClick={handlePost}
+                  >
+                    {submitting ? <BtnLoader /> : "Post"}
+                  </Button>
+                </div>
               </div>
-            </div>
+            </>
           )}
 
           {/* NEXT BUTTON */}

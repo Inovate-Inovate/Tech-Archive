@@ -1,4 +1,4 @@
-import Button from "../../buttons/button";
+import { getTags } from "../../../utils/api";
 import FullScreenDialog from "../../dialogBoxes/fullScreenDialog/fullScreenDialog";
 import styles from "./sort.module.css";
 import { useEffect, useState } from "react";
@@ -25,7 +25,20 @@ export default function Sort({ closeSortDialog, applied = true }) {
     "In progress",
 
   ];
-  const tagFilters = ["ECE", "CSE", "Robotics", "CAD", "Research", "Mechanical"];
+  
+  const [tagFilters, setTagFilters] = useState([]);
+
+  async function getTagFilters() {
+    const res = await getTags();
+    const data = res.data;
+    console.log(data);
+    setTagFilters(data.map(tagArr => tagArr.name));
+    console.log("tagFilters", tagFilters);
+  }
+
+  useEffect(() => {
+    getTagFilters();
+  },[]);
 
   return (
     <>
@@ -70,7 +83,6 @@ export default function Sort({ closeSortDialog, applied = true }) {
                   className="material-symbols-outlined"
                   onClick={(e) => {
                     removeFilter(e, f);
-                    console.log("removing");
                   }}
                 >
                   close
@@ -80,7 +92,6 @@ export default function Sort({ closeSortDialog, applied = true }) {
           ))}
         </div>
         </div>
-        <Button variant="secondaryBlack" className={styles.applyBtn}>Apply</Button>
       </FullScreenDialog>
     </>
   );

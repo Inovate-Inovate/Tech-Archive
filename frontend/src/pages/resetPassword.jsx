@@ -11,6 +11,7 @@ import BtnLoader from "../components/loaders/btnLoader";
 import PasswordField from "../components/passwordField/passwordField";
 import validator from "validator";
 import { requestOtp } from "../utils/api";
+import { getEmailDomainError } from "../utils/emailPolicy";
 import OTPModal from "../components/OTPfield/OTPModal";
 
 export default function ResetPasswordPage() {
@@ -27,6 +28,8 @@ export default function ResetPasswordPage() {
 
   function handleEmailChange(e) {
     setFormData({ ...formData, email: e.target.value });
+    setVerified(false);
+    setVerificationToken("");
   }
 
   function handlePassChange(e) {
@@ -49,8 +52,9 @@ export default function ResetPasswordPage() {
       return false;
     }
 
-    if (!formData.email.toLowerCase().endsWith("@iitbhilai.ac.in")) {
-      showAlert("error", "Use your institute email (@iitbhilai.ac.in)");
+    const domainError = getEmailDomainError(formData.email);
+    if (domainError) {
+      showAlert("error", domainError);
       return false;
     }
     return true;
@@ -101,6 +105,7 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [showOTP, setShowOTP] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [verificationToken, setVerificationToken] = useState("");
 
   async function handleVerifyEmailClick(e) {
     e.preventDefault();
@@ -118,14 +123,16 @@ export default function ResetPasswordPage() {
         }
         setShowOTP(true);
         setLoading(false);
-      } catch {
-        showAlert("error", "Failed to send OTP. Try again.");
+      } catch (err) {
+        const msg = err?.message || "Failed to send OTP. Try again.";
+        showAlert("error", msg);
         setLoading(false);
       }
     }
   }
 
-  function handleVerified() {
+  function handleVerified(token) {
+    setVerificationToken(token);
     setVerified(true);
     setShowOTP(false);
     setEmailSectionVisible(false);
@@ -136,10 +143,16 @@ export default function ResetPasswordPage() {
     e.preventDefault();
 
     if (!validatePasswords()) return;
+    if (!verificationToken) {
+      showAlert("error", "Please verify your email first.");
+      setPasswordSectionVisible(false);
+      setEmailSectionVisible(true);
+      return;
+    }
     setLoading(true);
 
     try {
-      await resetPassword(formData.email, formData.password);
+      await resetPassword(formData.email, formData.password, verificationToken);
       localStorage.removeItem("auth_token");
       showAlert("success", "Password reset. Redirecting to login...");
       setTimeout(() => {
@@ -149,8 +162,6 @@ export default function ResetPasswordPage() {
       const msg = err?.message || "Failed to reset password";
       showAlert("error", msg);
       setLoading(false);
-      setPasswordSectionVisible(false);
-      setEmailSectionVisible(true);
     }
   }
   // managing the popup

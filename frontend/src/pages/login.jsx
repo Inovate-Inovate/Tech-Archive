@@ -9,7 +9,9 @@ import { useRef, useState } from "react";
 import validator from "validator";
 import BtnLoader from "../components/loaders/btnLoader";
 import { signin } from "../utils/api";
+import { getEmailDomainError } from "../utils/emailPolicy";
 import { useNavigate, Link } from "react-router-dom";
+import { cacheAuthRole } from "../utils/auth";
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -39,8 +41,9 @@ export default function LoginPage() {
       showAlert("error", "Password cannot have spaces");
       return false;
     }
-    if (!email.toLowerCase().endsWith("@iitbhilai.ac.in")) {
-      showAlert("error", "Use your institute email (@iitbhilai.ac.in)");
+    const domainError = getEmailDomainError(email);
+    if (domainError) {
+      showAlert("error", domainError);
       return false;
     }
     return true;
@@ -56,6 +59,7 @@ export default function LoginPage() {
       const data = await signin(email, password);
       if (data.data?.token) {
         localStorage.setItem("auth_token", data.data.token);
+        cacheAuthRole(data.data.user?.role);
         showAlert("success", "Logged in successfully");
         setTimeout(() => navigate("/feed"), 1000);
       }

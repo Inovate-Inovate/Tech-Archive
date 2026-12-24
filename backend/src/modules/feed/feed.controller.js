@@ -12,7 +12,7 @@ const getAllPosts = async (req, res,next) => {
             24
         );
 
-        const result = await postService.getAllPosts(page, limit);
+        const result = await postService.getAllPosts(page, limit, req.user.username);
 
         sendSuccess(res,200,"Posts Fetched successfully",result.posts,{pagination:result.pagination})
     }catch(error){

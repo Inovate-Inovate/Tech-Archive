@@ -45,13 +45,11 @@ export default function OTPModal({ email, onVerified }) {
     try {
       const otpString = otp.join("");
       const data = await verifyOtp(email, otpString);
-      if (data.data?.token) {
-        localStorage.setItem("auth_token", data.data.token);
+      const result = data.data;
+      if (result?.verified && result.verificationToken) {
         setTimeout(() => {
-          if (onVerified) onVerified(data.data.token);
-        }, 500);
-      } else if (data.data?.verified) {
-        if (onVerified) onVerified();
+          if (onVerified) onVerified(result.verificationToken);
+        }, 300);
       } else {
         showAlert("error", "Verification failed");
       }

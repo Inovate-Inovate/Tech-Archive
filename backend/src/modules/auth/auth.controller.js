@@ -43,8 +43,8 @@ async function signin(req, res, next) {
 
 async function setPassword(req, res, next) {
   try {
-    const { email, password } = req.body;
-    const result = await authService.setPassword(email, password);
+    const { email, password, verificationToken } = req.body;
+    const result = await authService.setPassword(email, password, verificationToken);
     res.status(HTTP_STATUS.OK).json(new ApiResponse(HTTP_STATUS.OK, result));
   } catch (err) {
     next(err);
@@ -53,12 +53,23 @@ async function setPassword(req, res, next) {
 
 async function resetPassword(req, res, next) {
   try {
-    const { email, password } = req.body;
-    const result = await authService.resetPassword(email, password);
+    const { email, password, verificationToken } = req.body;
+    const result = await authService.resetPassword(email, password, verificationToken);
     res.status(HTTP_STATUS.OK).json(new ApiResponse(HTTP_STATUS.OK, result));
   } catch (err) {
     next(err);
   }
 }
 
-module.exports = { requestOtp, verifyOtp, register, signin, setPassword, resetPassword };
+function me(req, res) {
+  res.status(HTTP_STATUS.OK).json(
+    new ApiResponse(HTTP_STATUS.OK, {
+      id: req.user.id,
+      username: req.user.username,
+      email: req.user.email,
+      role: req.user.role,
+    })
+  );
+}
+
+module.exports = { requestOtp, verifyOtp, register, signin, setPassword, resetPassword, me };
