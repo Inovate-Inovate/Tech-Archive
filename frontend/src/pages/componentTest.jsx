@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import Footer from "../components/footer/footer";
+// import Footer from "../components/footer/footer";
 import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
 import PostCard from "../components/postCard/postCard";
 import SideMenuFixed from "../components/sideMenu/sideMenuFixed";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Header from "../components/header/header";
-import Footer from "../components/footer/footer";
+// import Footer from "../components/footer/footer";
 import styles from "./authForm.module.css";
 import Button from "../components/buttons/button";
 import signHereGraphic from "../assets/graphics/sign_here.svg";
@@ -224,7 +224,7 @@ export default function RegisterPage() {
         </div>
         )}
 
-        <Footer />
+        {/* <Footer /> */}
       </div>
     </>
   );
