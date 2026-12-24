@@ -254,9 +254,9 @@ export async function bookmarker(id){
 
 export async function SearchPosts(q,page=1,limit=6) {
   const params = new URLSearchParams({
-      q: query,
-      page: page.toString(),
-      limit: limit.toString()
+    q: query,
+    page: page.toString(),
+    limit: limit.toString()
   });
   const token = localStorage.getItem('auth_token');
   const res = await fetch(`${API_BASE}/api/searches/search?${params.toString()}`, {
