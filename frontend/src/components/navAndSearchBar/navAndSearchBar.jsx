@@ -28,6 +28,7 @@ import { useEffect, useState } from "react";
 import Button from "../buttons/button";
 import PasswordField from "../passwordField/passwordField";
 import styles from "./navAndSearchBar.module.css";
+import techArchiveLogo from "../../assets/logos/tech_archive_logo.svg";
 import SearchBarSmall from "./searchBarSmall.jsx";
 import SideMenuToggle from "../sideMenu/sideMenuToggle.jsx";
 import { Link } from "react-router-dom";
@@ -133,7 +134,10 @@ export default function NavWithSearch({ className, sideMenuVisible, setSideMenuV
             <>
               <div className={styles.left}>
                 <span className={`material-symbols-outlined icon`} onClick={showSideMenu}>menu</span>
-                <h2 className={styles.title}>Tech Archive</h2>
+                <span className={styles.brand}>
+                  <img src={techArchiveLogo} alt="Tech Archive logo" className={styles.brandLogo} />
+                  <h2 className={styles.title}>Tech Archive</h2>
+                </span>
               </div>
 
               {SHOW_SEARCH_AND_SORT && (

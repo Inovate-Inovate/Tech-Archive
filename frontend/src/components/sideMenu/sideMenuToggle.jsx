@@ -2,6 +2,7 @@
 
 import { Link, useNavigate } from "react-router-dom"
 import styles from "./sideMenuToggle.module.css"
+import techArchiveLogo from "../../assets/logos/tech_archive_logo.svg"
 import useIsAdmin from "../../hooks/useIsAdmin"
 
 export default function SideMenuToggle({ className, selectedOption, closeBtnFunction }) {
@@ -22,7 +23,10 @@ export default function SideMenuToggle({ className, selectedOption, closeBtnFunc
 
         <div className={styles.header}>
             <span className={`material-symbols-outlined icon ${styles.close}`} onClick={closeBtnFunction}>close</span>
+            <span className={styles.brand}>
+            <img src={techArchiveLogo} alt="Tech Archive logo" className={styles.logo} />
             <h2 className={styles.title}>Tech Archive</h2>
+            </span>
 
         </div>
         
