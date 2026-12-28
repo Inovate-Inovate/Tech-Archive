@@ -3,6 +3,8 @@ import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
 import styles from "./userProfile.module.css";
 import githubLogo from "../assets/logos/github.svg";
 import PostCard from "../components/postCard/postCard";
+import PostCardSkeletonList from "../components/loaders/skeletons/PostCardSkeletonList";
+import ProfileHeaderSkeleton from "../components/loaders/skeletons/ProfileHeaderSkeleton";
 import { useState, useEffect } from "react";
 import noPosts from "../assets/graphics/noPosts1.svg";
 import emailIcon from "../assets/graphics/email.svg";
@@ -120,6 +122,9 @@ export default function ProfilePage() {
       >
         {(editAccess && editUsername) && <EditUsername closeBtnFunction={closeUsernameEditDialog} username={profileData.username} dialogStateFunc={setEditUsername}/>}
 
+        {loading ? (
+          <ProfileHeaderSkeleton />
+        ) : (
         <div className={styles.userDetailsContainer}>
           <div className={styles.profilePic}>
             <img
@@ -154,6 +159,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+        )}
 
         {/* HR */}
         <div className={styles.hr}></div>
@@ -179,7 +185,7 @@ export default function ProfilePage() {
         )}
 
         {!loading && postsLoading && posts.length === 0 && (
-          <p className={styles.noPostsLabel}>Loading projects...</p>
+          <PostCardSkeletonList count={4} className={styles.feed} label="Loading projects" />
         )}
 
         {!loading && !postsLoading && posts.length === 0 && postCount === 0 && (

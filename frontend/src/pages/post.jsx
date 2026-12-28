@@ -5,6 +5,7 @@ import LeftSidebar from "../components/postPageComps/leftSidebar/leftSidebar.jsx
 import LeftSidebarToggle from "../components/postPageComps/leftSidebar/leftSidebarToggle.jsx";
 import PostDetails from "../components/postPageComps/postDetails.jsx";
 import ContentBox from "../components/postPageComps/contentBox.jsx";
+import PostPageSkeleton from "../components/loaders/skeletons/PostPageSkeleton.jsx";
 import Button from "../components/buttons/button.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
@@ -17,9 +18,13 @@ export default function PostPage() {
 
   //state for the post data
   const [postData, setPostData] = useState({});
+  const [loading, setLoading] = useState(true);
 
   async function getPostData() {
     if (!id) return;
+
+    setLoading(true);
+    setPostData({});
 
     try {
       const response = await viewpost(id);
@@ -27,6 +32,8 @@ export default function PostPage() {
       setPostData(data);
     } catch (err) {
       console.error("Failed to load post:", err?.message || err);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -98,6 +105,10 @@ export default function PostPage() {
           sortDialogOpen={sortDialogOpen}
           setSortDialogOpen={setSortDialogOpen}
         />
+        {loading ? (
+          <PostPageSkeleton leftSidebarClassName={styles.leftSideBar} />
+        ) : (
+          <>
         <LeftSidebar
           className={styles.leftSideBar}
           selectedOption={activeSectionId || sections[0]?.id || "overview"}
@@ -155,6 +166,8 @@ export default function PostPage() {
             </Button>
           )}
         </div>
+          </>
+        )}
       </div>
     </>
   );

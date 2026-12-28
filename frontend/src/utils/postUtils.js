@@ -147,11 +147,7 @@ function parseMarkedSections(content) {
   return blocks;
 }
 
-export function calculateReadTime(content = "") {
-  const markdown = parseMarkdownSections(content)
-    .map((block) => block.markdown)
-    .join("\n");
-
+export function calculateReadTimeForText(markdown = "") {
   const words = String(markdown || "")
     .replace(/<!--\s*tech-archive-section:.*?-->/gi, " ")
     .replace(/[#*_`>\-\[\]()!]/g, " ")
@@ -161,6 +157,14 @@ export function calculateReadTime(content = "") {
 
   if (words === 0) return 0;
   return Math.max(1, Math.ceil(words / 200));
+}
+
+export function calculateReadTime(content = "") {
+  const markdown = parseMarkdownSections(content)
+    .map((block) => block.markdown)
+    .join("\n");
+
+  return calculateReadTimeForText(markdown);
 }
 
 export function formatPostDate(dateString) {
