@@ -1,7 +1,7 @@
 import styles from "./contentBox.module.css";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { calculateReadTime, parseMarkdownSections } from "../../utils/postUtils";
+import { calculateReadTimeForText, parseMarkdownSections } from "../../utils/postUtils";
 
 export default function ContentBox({
   content = "",
@@ -14,7 +14,7 @@ export default function ContentBox({
   const activeSection = activeIndex >= 0 ? sectionBlocks[activeIndex] : sectionBlocks[0];
   // Only the selected section is shown; Previous/Next and the sidebar switch it.
   const activeBlock = activeSection || markdownBlocks[0];
-  const readTime = calculateReadTime(content);
+  const readTime = calculateReadTimeForText(activeBlock?.markdown || "");
 
   return (
     <>

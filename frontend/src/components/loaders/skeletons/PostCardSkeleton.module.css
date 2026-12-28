@@ -1,0 +1,158 @@
+/* Skeleton placeholder mirroring postCard.module.css geometry. */
+.container {
+    background-color: var(--bg-white);
+    height: auto;
+    max-width: 768px;
+    width: 100%;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.skeleton {
+    background-color: var(--postCard-children, var(--bg-gray2));
+    animation: skeletonPulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes skeletonPulse {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 0.9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton {
+        animation: none;
+        opacity: 0.7;
+    }
+}
+
+.thumbnail {
+    width: 100%;
+    max-width: 600px;
+    min-width: 10px;
+    aspect-ratio: 4/3;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.postDetailsContainer {
+    width: 100%;
+    padding: 15px 10px 10px 10px;
+    display: flex;
+    flex-direction: row;
+    word-wrap: break-word;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.avatar {
+    border-radius: 100%;
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    position: absolute;
+    left: 20px;
+    top: 15px;
+}
+
+.postDetails {
+    margin-left: 80px;
+    flex: 1;
+    min-width: 0;
+}
+
+.titleBar {
+    height: 24px;
+    border-radius: 50px;
+    max-width: 320px;
+}
+
+.titleBarSecond {
+    margin-top: 8px;
+    width: 55%;
+    max-width: 200px;
+}
+
+.authorAndTime {
+    display: flex;
+    flex-direction: row;
+    justify-content: left;
+    align-items: center;
+    margin-top: 10px;
+    gap: 10px;
+}
+
+.authorBar {
+    height: 18px;
+    width: 120px;
+    max-width: 40%;
+    border-radius: 50px;
+}
+
+.timeBar {
+    height: 18px;
+    width: 70px;
+    border-radius: 50px;
+}
+
+.tagsAndSave {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-right: 44px;
+    min-height: 24px;
+}
+
+.tagContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.tagBar {
+    height: 20px;
+    width: 52px;
+    border-radius: 4px;
+}
+
+.bookmark {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+/* Lets skeleton cards participate directly in a parent CSS grid
+   (feed/saved/profile .feed containers) instead of nesting in one cell. */
+.gridContents {
+    display: contents;
+}
+
+.loadMoreCard {
+    width: 100%;
+    max-width: 768px;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
