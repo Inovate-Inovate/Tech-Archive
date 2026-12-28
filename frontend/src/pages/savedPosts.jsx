@@ -4,7 +4,9 @@ import NavWithSearch from "../components/navAndSearchBar/navAndSearchBar";
 import PostCard from "../components/postCard/postCard";
 import SideMenuFixed from "../components/sideMenu/sideMenuFixed";
 import Alert from "../components/alertPopUP/alertPopUp.jsx";
-import BtnLoader from "../components/loaders/btnLoader.jsx";
+import PostCardSkeleton from "../components/loaders/skeletons/PostCardSkeleton";
+import PostCardSkeletonList from "../components/loaders/skeletons/PostCardSkeletonList";
+import skeletonStyles from "../components/loaders/skeletons/PostCardSkeleton.module.css";
 
 import { viewbookmarks } from "../utils/api";
 import styles from "./feed.module.css";
@@ -216,7 +218,9 @@ export default function SavedPostsPage() {
         />
 
         <div className={styles.feed} ref={feedRef}>
-          {initialLoading && <BtnLoader />}
+          {initialLoading && (
+            <PostCardSkeletonList count={3} className={skeletonStyles.gridContents} />
+          )}
 
           {initialError && (
             <div className={styles.errorState}>
@@ -263,7 +267,14 @@ export default function SavedPostsPage() {
         </div>
         {loadingMore && (
           <div className={styles.infiniteLoader}>
-            <BtnLoader />
+            <div
+              className={skeletonStyles.loadMoreCard}
+              role="status"
+              aria-busy="true"
+              aria-label="Loading more posts"
+            >
+              <PostCardSkeleton />
+            </div>
           </div>
         )}
 
