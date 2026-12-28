@@ -12,13 +12,13 @@
 
     background-color: var(--content-bg);
     color: var(--content-text);
-    margin: 14px 100px 0 270px;
+    margin: 14px 24px 0 270px;
     border: 1px solid var(--content-border);
     border-radius: 8px;
     box-sizing: border-box;
     box-shadow: var(--shadow-box-bottom);
     max-width: 1200px;
-    /* width:auto (not 100%) so margin-left:270px + margin-right:100px
+    /* width:auto (not 100%) so margin-left:270px + margin-right:24px
        are subtracted instead of overflowing the viewport. */
     width : auto;
     padding: 20px 15px;
