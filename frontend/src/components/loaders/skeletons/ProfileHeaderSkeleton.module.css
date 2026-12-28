@@ -49,14 +49,14 @@
 .displayNameBar {
     height: 46px;
     width: 280px;
-    max-width: 70vw;
+    max-width: 100%;
     border-radius: 50px;
 }
 
 .userNameBar {
     height: 24px;
     width: 180px;
-    max-width: 50vw;
+    max-width: 100%;
     border-radius: 50px;
     margin-top: 12px;
 }
@@ -64,6 +64,7 @@
 .links {
     margin-top: 20px;
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
 }
 
