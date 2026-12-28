@@ -1,0 +1,366 @@
+/* Skeleton placeholders mirroring postDetails/contentBox/leftSidebar geometry. */
+.skeleton {
+    background-color: var(--postCard-children, var(--bg-gray2));
+    animation: skeletonPulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes skeletonPulse {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 0.9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton {
+        animation: none;
+        opacity: 0.7;
+    }
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --- Left sidebar (mirrors leftSidebar.module.css .container) --- */
+.sideBar {
+    background-color: var(--bg-white);
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    overflow-y: auto;
+    z-index: 9;
+    padding-top: 60px;
+    border-right: 1px solid var(--border-containers);
+    box-sizing: border-box;
+}
+
+.sideBarInner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 30px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sectionLabelBar {
+    height: 26px;
+    width: 110px;
+    border-radius: 50px;
+}
+
+.sectionOptions {
+    margin-top: 25px;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 10px;
+}
+
+.sectionOptionBar {
+    height: 44px;
+    width: 100%;
+    border-radius: 8px 2px 2px 8px;
+}
+
+.hr {
+    border: 1px solid var(--border-containers);
+    width: 40%;
+    margin: 25px auto;
+}
+
+.githubRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    column-gap: 8px;
+    padding: 10px 0;
+}
+
+.githubCircle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.githubBar {
+    height: 24px;
+    width: 140px;
+    border-radius: 50px;
+}
+
+.collaborations {
+    border: 1px solid var(--border-containers);
+    padding: 20px 14px;
+    border-radius: 8px;
+    margin: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.descBar {
+    height: 20px;
+    width: 160px;
+    border-radius: 50px;
+}
+
+.collabTitleBar {
+    height: 24px;
+    width: 120px;
+    border-radius: 50px;
+    margin-top: 8px;
+}
+
+.authorRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 5px;
+    box-sizing: border-box;
+}
+
+.authorCircle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.authorNameBar {
+    height: 20px;
+    width: 130px;
+    border-radius: 50px;
+}
+
+/* --- Post details header (mirrors postDetails.module.css .container) --- */
+.detailsContainer {
+    background-color: var(--bg-offWhite);
+    width: calc(100% - 270px);
+    margin: 0 0 auto 270px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 90px 10px 5px 10px;
+    box-sizing: border-box;
+}
+
+.backAndToc {
+    padding-bottom: 15px;
+    display: flex;
+    column-gap: 12px;
+    align-items: center;
+}
+
+.backBar {
+    height: 28px;
+    width: 150px;
+    border-radius: 50px;
+}
+
+.tocBar {
+    height: 28px;
+    width: 180px;
+    border-radius: 50px;
+}
+
+.titleBar {
+    height: 44px;
+    width: 70%;
+    min-width: 200px;
+    border-radius: 50px;
+    margin-bottom: 12px;
+}
+
+.titleBarSecond {
+    width: 45%;
+    margin-bottom: 20px;
+}
+
+.tagsAndBookmark {
+    display: flex;
+    column-gap: 30px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.tagBar {
+    height: 24px;
+    width: 64px;
+    border-radius: 4px;
+}
+
+.bookmarkCircle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.authorsContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.authorLabelBar {
+    height: 24px;
+    width: 90px;
+    border-radius: 50px;
+}
+
+.authorChip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+    padding: 8px 5px;
+}
+
+.dateBar {
+    height: 18px;
+    width: 180px;
+    border-radius: 50px;
+    margin-top: 6px;
+}
+
+/* --- Content box (mirrors contentBox.module.css .container) --- */
+.contentContainer {
+    background-color: var(--bg-white);
+    margin: 14px 100px 0 270px;
+    border: 1px solid var(--border-containers);
+    border-radius: 8px;
+    box-sizing: border-box;
+    box-shadow: var(--shadow-box-bottom);
+    max-width: 1200px;
+    width: 100%;
+    padding: 20px 15px;
+    min-height: 75vh;
+    max-height: fit-content;
+    text-align: left;
+}
+
+.contentHeader {
+    padding: 8px;
+    border-left: 6px solid var(--accent);
+    background-color: var(--accent-light);
+    border-radius: 0 8px 8px 8px;
+}
+
+.sectionTitleBar {
+    height: 44px;
+    width: 50%;
+    min-width: 160px;
+    border-radius: 50px;
+}
+
+.readTimeBar {
+    height: 16px;
+    width: 200px;
+    border-radius: 50px;
+    margin: 10px auto auto 3px;
+}
+
+.content {
+    padding: 20px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lineBar {
+    height: 16px;
+    border-radius: 50px;
+    width: 100%;
+}
+
+.lineBarShort {
+    width: 62%;
+}
+
+.imageBlock {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    margin: 12px 0;
+}
+
+.subheadingBar {
+    height: 28px;
+    width: 40%;
+    min-width: 140px;
+    border-radius: 50px;
+    margin-top: 16px;
+}
+
+/* --- Prev/Next nav buttons (mirrors post.module.css .navButtons) --- */
+.navButtons {
+    display: flex;
+    column-gap: 12px;
+    margin: 24px auto 3rem 270px;
+    width: fit-content;
+}
+
+.navButtonBar {
+    height: 44px;
+    width: 130px;
+    border-radius: 8px;
+}
+
+@media (min-width: 768px) {
+    .tocBar {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .detailsContainer {
+        margin: 0 4px 3rem 4px;
+        width: 100%;
+    }
+
+    .titleBar {
+        height: 40px;
+    }
+
+    .contentContainer {
+        margin: 14px 4px 10px 4px;
+        padding: 20px 8px;
+    }
+
+    .navButtons {
+        margin: 24px auto 3rem 4px;
+    }
+}
+
+@media (max-width: 600px) {
+    .detailsContainer {
+        padding-top: 60px;
+    }
+
+    .titleBar {
+        height: 32px;
+    }
+
+    .sectionTitleBar {
+        height: 32px;
+    }
+}
