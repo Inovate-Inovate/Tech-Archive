@@ -7,7 +7,7 @@
     --content-text: #090909;
     --content-text-secondary: #777675;
     --content-accent: #ff3300;
-    --content-accent-light: #FFEAE4;
+    --content-accent-light: #FFF6F6;
     --content-border: #DCDAD9;
 
     background-color: var(--content-bg);
@@ -32,7 +32,7 @@
         --content-text: #F1F1F2;
         --content-text-secondary: #A0A0A3;
         --content-accent: #ff3300;
-        --content-accent-light: #3A201A;
+        --content-accent-light: #ff330028;
         --content-border: #25282D;
     }
 }
@@ -40,15 +40,14 @@
 .contentHeader{
     padding: 8px;
     border-left: 6px solid var(--content-accent);
-    background-color: var(--content-accent-light);
+    background-color: var(--accent-light);
     border-radius: 0 8px 8px 8px;
 }
 
-/* Text selection inside the content box uses the same lighter brand tint
-   as the section-title container background. */
+/* Text selection inside the content box uses the brand accent. */
 .container ::selection{
-    background-color: var(--content-accent-light);
-    color: var(--content-text);
+    background-color: var(--accent);
+    color: var(--text-white);
 }
 
 .subsectionTitle {
