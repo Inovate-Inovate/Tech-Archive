@@ -1,12 +1,14 @@
 .container{
-    /* Content-scoped palette (warm paper / low-glare slate).
+    /* Content-scoped palette: middle ground between the site theme and the
+       warm-paper/slate palette, brand-leaning accent.
        Site-wide theme variables are intentionally untouched. */
-    --content-bg: #FAF8F5;
-    --content-surface: #F0ECE6;
-    --content-text: #222222;
-    --content-text-secondary: #57534E;
-    --content-accent: #2563EB;
-    --content-border: #E5E0D8;
+    --content-bg: #FEFDFD;
+    --content-surface: #F7F6F4;
+    --content-text: #090909;
+    --content-text-secondary: #777675;
+    --content-accent: #E63B1F;
+    --content-accent-light: #FFEAE4;
+    --content-border: #DCDAD9;
 
     background-color: var(--content-bg);
     color: var(--content-text);
@@ -25,20 +27,28 @@
 
 @media (prefers-color-scheme: dark) {
     .container{
-        --content-bg: #141517;
-        --content-surface: #1E2024;
-        --content-text: #E4E4E7;
-        --content-text-secondary: #A1A1AA;
-        --content-accent: #60A5FA;
-        --content-border: #2E3036;
+        --content-bg: #0B0C0E;
+        --content-surface: #17191C;
+        --content-text: #F1F1F2;
+        --content-text-secondary: #A0A0A3;
+        --content-accent: #FF5C39;
+        --content-accent-light: #3A201A;
+        --content-border: #25282D;
     }
 }
 
 .contentHeader{
     padding: 8px;
     border-left: 6px solid var(--content-accent);
-    background-color: var(--content-surface);
+    background-color: var(--content-accent-light);
     border-radius: 0 8px 8px 8px;
+}
+
+/* Text selection inside the content box uses the same lighter brand tint
+   as the section-title container background. */
+.container ::selection{
+    background-color: var(--content-accent-light);
+    color: var(--content-text);
 }
 
 .subsectionTitle {
