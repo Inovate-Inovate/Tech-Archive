@@ -106,6 +106,10 @@ body {
   margin: 0;
   background-color: var(--bg-white);
   font-family: var(--font-primary);
+  /* Guard against any page-level horizontal scrolling. `clip` (unlike
+     `hidden`) creates no scroll container, so position:sticky and
+     position:fixed descendants keep working. */
+  overflow-x: clip;
 }
 
 #root {
