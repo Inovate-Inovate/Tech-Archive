@@ -219,7 +219,7 @@ export default function FeedPage() {
 
         <div className={styles.feed} ref={feedRef}>
           {initialLoading && (
-            <PostCardSkeletonList count={3} className={skeletonStyles.gridContents} />
+            <PostCardSkeletonList count={12} className={skeletonStyles.gridContents} />
           )}
 
           {initialError && (
