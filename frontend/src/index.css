@@ -90,6 +90,9 @@
     --header-navbar-bg: #0b0c0e;
     --border-containers: #22252a;
     --link: #7aa2ff;
+    /* Light-mode --shadow-text (#d4d4d4cf) glows as a white halo behind
+       near-white dark-mode text; use a soft black shadow instead. */
+    --shadow-text: 1px 4px 5px rgba(0, 0, 0, 0.65);
 
     --postCard-container: #23262b;
     --postCard-children: #282c32;
@@ -106,6 +109,10 @@ body {
   margin: 0;
   background-color: var(--bg-white);
   font-family: var(--font-primary);
+  /* Guard against any page-level horizontal scrolling. `clip` (unlike
+     `hidden`) creates no scroll container, so position:sticky and
+     position:fixed descendants keep working. */
+  overflow-x: clip;
 }
 
 #root {

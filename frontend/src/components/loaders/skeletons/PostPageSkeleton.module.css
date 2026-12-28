@@ -245,13 +245,13 @@
 /* --- Content box (mirrors contentBox.module.css .container) --- */
 .contentContainer {
     background-color: var(--bg-white);
-    margin: 14px 100px 0 270px;
+    margin: 14px 24px 0 270px;
     border: 1px solid var(--border-containers);
     border-radius: 8px;
     box-sizing: border-box;
     box-shadow: var(--shadow-box-bottom);
     max-width: 1200px;
-    width: 100%;
+    width: auto;
     padding: 20px 15px;
     min-height: 75vh;
     max-height: fit-content;
@@ -334,7 +334,7 @@
 @media (max-width: 768px) {
     .detailsContainer {
         margin: 0 4px 3rem 4px;
-        width: 100%;
+        width: auto;
     }
 
     .titleBar {
