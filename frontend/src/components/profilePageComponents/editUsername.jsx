@@ -64,7 +64,7 @@ export default function EditUsername({ closeBtnFunction, username, dialogStateFu
             
             <input value={newUsername} type="text" placeholder="New Username" onChange={(e) => setNewUsername(e.target.value)}></input>
            <Button variant="secondaryBlack" disabled={empty} onClick={handleSubmit}>
-            {submitting ? <BtnLoader /> : "Submit"}
+            {submitting ? <BtnLoader /> : "Set this one"}
            </Button>
            </div>
            </div>

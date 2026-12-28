@@ -151,21 +151,23 @@
         background-color: var(--header-navbar-bg);
     }
 
-    /*Key to push .center and .right to the right in mobile view*/
-    /*like this --> [left]   [center][right]*/
+    /*Keep .right pinned to the right edge whether or not .center (search)
+      is rendered: space-between distributes left/center/right, and .right
+      keeps a minimum 8px gap. --> [left] ...... [center][right]*/
     .container {
-    justify-content: flex-start;
+    justify-content: space-between;
     }
     .left {
         flex-shrink: 0;
     }
 
     .center {
-        margin-left: auto;
+        margin-left: 0;
     }
 
     .right {
         margin-left: 8px;
+        flex-shrink: 0;
     }
 
     /*give right margin to the search icon*/
